@@ -6,24 +6,25 @@ the solver, runs in the browser.
 ## Data flow
 
 1. **Input** (`src/ui/Landing.tsx`): drop, choose, or paste a screenshot, or start a blank board.
-2. **Recognize** (`src/recognize/`, called from `src/app/recognize.ts`): `grid.ts` fits the tile grid
-   from the game's grid lines; `classify.ts` measures each tile's color mix and shape and decides its kind;
-   `index.ts` assigns portal colors (nearest of the 9 measured colors), picks the horse (most white), and
-   flags uncertain tiles, which the editor outlines in amber.
+2. **Recognize** (`src/recognize/`, called from `src/app/readScreenshot.ts`, which decodes the file in the
+   browser): `grid.ts` fits the tile grid from the game's grid lines; `classify.ts` measures each tile's color
+   mix and shape and decides its kind; `index.ts` assigns portal colors (nearest of the 9 measured colors),
+   picks the horse (most white), and flags uncertain tiles, which the editor outlines in amber.
 3. **Edit** (`src/editor/`): the user fixes tiles. Operations are pure functions in `state.ts` (paint,
-   resize, undo/redo history); `Editor.tsx` handles tools, pointer and keyboard input, and the screenshot
-   comparison overlay.
+   resize, undo/redo history, which flagged tiles are still unchanged); `Editor.tsx` handles tools, pointer
+   and keyboard input, and the screenshot comparison overlay.
 4. **Validate** (`src/core/validate.ts`): problems are listed and outlined on the board. Errors, such as a
    missing horse or an unpaired portal, block solving.
-5. **Solve** (`src/ui/SolveCard.tsx` → `src/solver/client.ts`): builds the model (`src/solver/model.ts`)
-   and runs it in a Web Worker (`src/solver/highs.worker.ts`) with HiGHS, streaming progress. Cancel
-   terminates the worker.
+5. **Solve** (`src/ui/SolveCard.tsx` → `src/solver/client.ts`): `pipeline.ts` validates the board and builds
+   the model (`model.ts`); the client runs it in a Web Worker (`highs.worker.ts`), which hands it to HiGHS
+   through `runHighs.ts` and streams progress back. Cancel terminates the worker.
 6. **Verify** (`src/solver/pipeline.ts`): decodes the walls, prunes any that don't matter, and re-checks the
    pen with an independent flood fill (`src/core/evaluate.ts`). A pen that leaks is an error, never a result.
 7. **Render** (`src/render/boardCanvas.ts`): draws the board with the pixel-art sprites in
    `src/render/sprites.ts` (the same rectangles also draw the UI icons, `SpriteIcon.tsx`): the wheat pen
    and walls, portal pair numbers, highlighted problems, the hovered tile and its portal partner, and the
-   screenshot overlay. `src/ui/ResultCard.tsx` shows the score breakdown.
+   screenshot overlay. `useFitCell.ts` sizes the tiles to the window. `src/ui/ResultCard.tsx` shows the score
+   breakdown.
 
 `src/app/App.tsx` moves between the three screens: upload, check the board, and solved.
 
@@ -37,11 +38,14 @@ the solver, runs in the browser.
 - `scoring.ts`: each enclosed tile scores 1, plus cherry +3, golden apple +10, bee −5.
 - `evaluate.ts`: plays a set of walls out on the board and scores the result.
 - `validate.ts`: board checks with user-facing messages.
-- `portals.ts`: the 8 portal colors (ids, labels, display colors).
-- Fixture format (`boardToFixture` / `boardFromFixture`): text rows plus a legend mapping portal letters to
-  color ids. The editor's "Copy board as text" produces it, for labeling test boards.
+- `portals.ts`: the game's 9 portal colors (ids, labels, display colors, measured hues). The recognizer gives
+  each portal the color with the nearest hue.
+- `format.ts`: small text helpers ("3 walls", "+10").
+- Fixture format (`boardToFixture` / `boardFromFixture` in `board.ts`): text rows plus a legend mapping portal
+  letters to color ids. Used by the test fixtures, the landing page's example board (`src/ui/heroBoard.ts`),
+  and the editor's "Copy board as text".
 
-## The MIP (`src/solver/model.ts`)
+## The MILP (`src/solver/model.ts`)
 
 For every tile _v_ the horse could reach with no walls (others can't matter):
 
@@ -59,6 +63,8 @@ reason the solver stops once the absolute gap is below 0.49: that already proves
 
 ## Testing
 
+The test folders mirror `src/`; [tests/README.md](tests/README.md) lists every suite and fixture.
+
 `tests/recognize/` checks the reader on 12 real puzzles: the exact board (`tests/fixtures/maps/expected/`),
 no uncertain tiles, and the game's optimal score after solving. Every map must also read identically at 75%
 and 50% size and after JPEG compression. The original project's screenshots and their distorted variants are
@@ -66,20 +72,24 @@ kept as further regression tests.
 
 `tests/solver/` cross-checks the solver against brute force (every set of at most _k_ walls) on 200
 random boards with water, items, and portals, and checks every answer: walls only on grass, within the
-budget, no escape, score re-computed independently, and no wall that could be removed. `tests/helpers/solve.ts`
-runs the same model, HiGHS runner, and pipeline as the browser worker.
+budget, no escape, score re-computed independently, and no wall that could be removed.
+`tests/helpers/solve.ts` runs the same model, HiGHS runner, and pipeline as the browser worker.
+`tests/solver/model.test.ts` checks the model builder and the steps around the solve without running HiGHS.
 
 ## Layout
 
 ```
 index.html                   Vite entry
 src/main.tsx                 mounts <App/>
-src/app/                     App shell (screens, stepper) and the screenshot recognition wrapper
-src/ui/                      landing page, solve card, result card, legend
+src/styles.css               the whole stylesheet (design tokens at the top)
+src/app/                     app shell (screens, stepper) and readScreenshot.ts (file → recognizer)
+src/ui/                      landing page and its example board, solve card, result card, legend
 src/editor/                  editor operations (state.ts) and the Editor component
-src/render/                  sprites, board canvas renderer, read-only board, sprite icons
-src/core/                    board model, portals, scoring, evaluation, validation
-src/solver/                  MIP model, HiGHS runner, worker, client, pipeline
+src/render/                  sprites, board canvas renderer, read-only board, sprite icons, useFitCell
+src/core/                    board model, portals, scoring, evaluation, validation, text helpers
+src/solver/                  MILP model, HiGHS runner, worker, client, pipeline
 src/recognize/               screenshot reader: grid fitting, tile classification, board assembly
-tests/                       Vitest suites and fixture screenshots
+tests/                       Vitest suites mirroring src/, helpers, and fixtures (see tests/README.md)
+tests/fixtures/maps/         the 12 real puzzles, their wall limits, optimal scores and expected boards
+.github/workflows/           CI (npm run check) and the GitHub Pages deploy
 ```
