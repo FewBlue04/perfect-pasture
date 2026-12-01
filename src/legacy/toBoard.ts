@@ -2,6 +2,7 @@
 // recognizer, which produces a Board directly.
 
 import type { Board, Tile } from "../core/board";
+import { nearestPortalColor } from "../core/portals";
 
 interface LegacyPoint {
   x: number;
@@ -17,18 +18,8 @@ export interface LegacyGridData {
   debug?: { portalCells?: (LegacyPoint & { hueKey: number })[] };
 }
 
-/** Nearest palette color id for a portal hue (see src/core/portals.ts). */
-export function portalColorId(hue: number): string {
-  const h = ((hue % 360) + 360) % 360;
-  if (h < 15 || h >= 340) return "red";
-  if (h < 40) return "orange";
-  if (h < 75) return "yellow";
-  if (h < 165) return "green";
-  if (h < 215) return "light-blue";
-  if (h < 250) return "dark-blue";
-  if (h < 290) return "purple";
-  return "pink";
-}
+/** Nearest palette color id for a portal hue. */
+export const portalColorId = (hue: number): string => nearestPortalColor(hue).id;
 
 export function legacyToBoard(data: LegacyGridData): Board {
   const { width, height, grid } = data;

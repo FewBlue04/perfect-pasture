@@ -19,7 +19,8 @@ place on grass tiles, and your goal is to fence in the largest, most valuable pa
 - If the horse can reach the edge of the grid, it escapes and the pen doesn't count.
 - Every enclosed tile scores 1 point. Items inside the pen add bonuses: cherries +3, golden apples +10,
   and bees −5.
-- Portals come in color-coded pairs, and the horse can teleport between the two portals of a color.
+- Portals come in color-coded pairs (9 colors), and the horse can teleport between the two portals of a
+  color.
 
 ## How to use it
 
@@ -83,6 +84,12 @@ Every push to `main` is tested and deployed to GitHub Pages.
   apart, and flags any tile it isn't sure about.
 - **Redesigned interface:** walls drawn over your own screenshot, a score breakdown, shareable links,
   and a mobile-first layout.
+
+Later:
+
+- Recognize walls already placed in the game, so mid-game screenshots work.
+- Full, uncropped phone and desktop screenshots with the game's interface around the board.
+- Other edge cases in screenshots as they come up.
 
 ## Credits
 

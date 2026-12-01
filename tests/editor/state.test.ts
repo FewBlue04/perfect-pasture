@@ -58,7 +58,7 @@ describe("nextPortalColor", () => {
     b = applyTool(b, { x: 0, y: 0 }, "portal", "orange");
     expect(nextPortalColor(b, "orange")).toBe("orange");
     b = applyTool(b, { x: 1, y: 0 }, "portal", "orange");
-    expect(nextPortalColor(b, "orange")).toBe("light-blue");
+    expect(nextPortalColor(b, "orange")).toBe("red"); // first color in the palette with a free slot
   });
 });
 

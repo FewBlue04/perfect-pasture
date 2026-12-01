@@ -91,3 +91,9 @@ describe("portals", () => {
     );
   });
 });
+
+describe("all 9 portal colors (tests/fixtures/portal-colors.json)", () => {
+  // The legacy recognizer finds 8 of the 9 pairs but misses mint green (its saturation, 0.49, is below the
+  // legacy cutoff of 0.55). The Phase 3 recognizer must pass this.
+  it.todo("reads every pair with the right color, including lime vs green [needs the new recognizer]");
+});
