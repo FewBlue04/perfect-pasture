@@ -1,59 +1,98 @@
-# Horse Pen Optimizer
+# Perfect Pasture
 
-Upload a game screenshot and compute an **optimal** set of wall placements to maximize a score:
+**Find the highest-scoring pen for today's [enclose.horse](https://enclose.horse) puzzle.**
 
-- **Score** = enclosed tiles \(+\) **3 × enclosed cherries**
-- **Hard constraint**: you can place at most **K** walls (user input)
+Drop in a screenshot of the board, set your wall limit, and Perfect Pasture computes a provably optimal
+wall placement, right in your browser. Nothing is uploaded anywhere.
 
-This project runs entirely in the browser (static HTML/CSS/JS). The optimization is solved exactly with a **MILP** in a **Web Worker** using a vendored **WASM GLPK** build.
+> Perfect Pasture is built on Yigit Polat's
+> [enclose-horse-solver](https://github.com/dyigitpolat/enclose-horse-solver) (MIT). See [Credits](#credits).
 
-![App screenshot](./screenshot.png)
+<!-- Screenshots and a demo GIF land with the redesign (roadmap phase 5). -->
 
-## How to run
+## The puzzle
 
-Because the app uses ES module Web Workers and WASM, you should serve it over HTTP (opening the HTML via `file://` may break in many browsers).
+enclose.horse is a daily grid puzzle. A horse stands in a meadow. You get a limited number of walls to
+place on grass tiles, and your goal is to fence in the largest, most valuable pasture you can.
 
-From the repo root:
+- The horse moves up, down, left, and right (never diagonally). It can't cross water or walls.
+- If the horse can reach the edge of the grid, it escapes and the pen doesn't count.
+- Every enclosed tile scores 1 point. Items inside the pen add bonuses: cherries +3, golden apples +10,
+  and bees −5.
+- Portals come in color-coded pairs, and the horse can teleport between the two portals of a color.
+
+## How to use it
+
+1. Take a screenshot of the puzzle board.
+2. Drop it onto the page (or click to choose a file).
+3. Enter how many walls the puzzle allows.
+4. Click **Analyze & Optimize**. The pen, the walls to place, and the score appear on the board.
+
+## How it works
+
+**Reading the screenshot.** The recognizer finds the tile grid from the regular spacing of the grid lines,
+then classifies each tile as grass, water, horse, cherry, or portal by color, and pairs portals by color.
+
+**Finding the best pen.** The puzzle is solved exactly as a mixed-integer linear program (MILP), running in
+a Web Worker so the page stays responsive. For every tile there are two yes/no decisions, _is it in the
+pen?_ and _is it a wall?_, and the constraints say:
+
+- the horse's tile is in the pen, and no edge tile is;
+- if a tile is in the pen, each neighbor (including its portal partner) is either in the pen or a wall;
+- the pen is one connected region reachable from the horse, enforced with a network-flow constraint, so
+  the solver can't count a sealed-off pocket the horse can't actually reach;
+- at most _k_ walls are used.
+
+The solver maximizes the pen's score subject to those rules, then the result is double-checked with a
+plain flood fill from the horse.
+
+## Development
+
+Requires Node.js 22+.
 
 ```bash
-python3 -m http.server 8000
+npm install
+npm run dev        # local dev server
+npm test           # Vitest: recognizer fixtures
+npm run build      # typecheck + production build into dist/
+npm run lint       # ESLint
 ```
 
-Then open:
+Built with Vite, TypeScript, and Preact. See [ARCHITECTURE.md](ARCHITECTURE.md) for a tour of the code.
+Every push to `main` is tested and deployed to GitHub Pages.
 
-- `http://localhost:8000/index.html`
+## Roadmap
 
-## How to use
+- **Full scoring:** golden apples and bees, and any number of color-matched portal pairs.
+- **Faster, MIT-licensed solver:** replace GLPK with HiGHS.
+- **Map editor:** fix any tile by hand before solving, or build a board from scratch.
+- **New recognizer:** works on full phone and desktop screenshots, tells all tile types and portal colors
+  apart, and flags any tile it isn't sure about.
+- **Redesigned interface:** walls drawn over your own screenshot, a score breakdown, shareable links,
+  and a mobile-first layout.
 
-- Drop/upload a screenshot (PNG/WebP/JPG)
-- The app will:
-  - auto-detect the grid size
-  - classify tiles (water/grass/horse/cherries)
-  - solve for the best wall placement under your wall budget
-- Click **Analyze & Optimize**
+## Credits
 
-## What counts as “enclosed”
+Perfect Pasture is based on
+**[enclose-horse-solver](https://github.com/dyigitpolat/enclose-horse-solver) by Yigit Polat
+([@dyigitpolat](https://github.com/dyigitpolat))**, released under the MIT License. His project
+established the core approach this one builds on: detecting the grid from a screenshot and solving the
+puzzle exactly with a MILP in the browser. His commit history is preserved in this repository.
 
-After walls are placed, the horse’s reachable region must **not** touch the grid boundary (otherwise the horse can escape). The solver maximizes the score of the reachable enclosed region.
+Changes so far in Perfect Pasture:
 
-## Project structure
+- Moved the app to Vite, TypeScript, and Preact, with the worker and WASM solver bundled by Vite so the
+  site works from any URL path.
+- Replaced the ad-hoc test scripts with a Vitest suite, and added a check that all seven portal colors
+  in the multi-portal fixture pair correctly.
+- Added continuous integration (typecheck, lint, format, tests, build) and automatic deployment to
+  GitHub Pages.
+- Removed the duplicate Python implementation so there is a single source of truth.
 
-- `index.html`: UI shell
-- `styles.css`: styling
-- `src/constants.js`: thresholds + scoring constants
-- `src/image.js`: grid auto-detection + tile classification (water/horse/cherries)
-- `src/render.js`: minimap rendering + score display
-- `src/main.js`: wiring (upload → parse → solve → render)
-- `src/solver/solver.js`: solver entrypoint
-- `src/solver/milpSolver.js`: worker orchestration + result decoding
-- `src/solver/milpWorker.js`: builds + solves the MILP using GLPK (WASM)
-- `vendor/glpk/`: vendored `glpk.js` + `glpk.wasm`
+Perfect Pasture is an unofficial fan project and is not affiliated with enclose.horse. All credit for
+the game goes to its creator.
 
-See `ARCHITECTURE.md` for a deeper walkthrough.
+## License
 
-## Notes
-
-- **Water & horse thresholds are fixed** (tuned for the game UI).
-- Cherry detection is designed to be robust for pixel-art sprites by combining per-cell sampling with a pixel-level scan.
-
-
+[MIT](LICENSE). Copyright (c) 2026 Yigit Polat and copyright (c) 2026 Matthew Dietsch. Third-party
+components are listed in [NOTICE.md](NOTICE.md).

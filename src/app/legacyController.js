@@ -1,3 +1,10 @@
+// Legacy UI controller, ported from the original main.js. It wires the markup rendered by App.tsx.
+// Phase 2 (editor) and Phase 4 (UI redesign) replace it with Preact components.
+import { detectGridDimensions, parseImageToGrid } from "../legacy/recognizer";
+import { renderPreview, renderResults } from "../legacy/render";
+import { solveEnclosure } from "../solver/solve";
+
+export function mountLegacyController() {
 // ============ STATE ============
 let imageLoaded = false;
 let gridData = null;
@@ -146,13 +153,13 @@ function handleFile(file) {
       if (token !== loadToken) return;
 
       try {
-        const dims = window.HorsePen.detectGridDimensions(preview, detectionCanvas);
+        const dims = detectGridDimensions(preview, detectionCanvas);
         detectedGrid = dims;
         detectedDims.textContent = `${dims.cols} × ${dims.rows}`;
         autoDetectInfo.style.display = "block";
 
         // Parse immediately to verify detection is sane and the horse is visible.
-        const parsed = window.HorsePen.parseImageToGrid(preview, detectionCanvas, dims.cols, dims.rows);
+        const parsed = parseImageToGrid(preview, detectionCanvas, dims.cols, dims.rows);
         const validation = validateParsedGrid(parsed);
         if (!validation.ok) {
           parseSummary.textContent = "";
@@ -174,7 +181,7 @@ function handleFile(file) {
         // Render on the next frame so layout (panel sizing) is finalized; otherwise the canvas can be tiny/appear blank.
         requestAnimationFrame(() => {
           try {
-            window.HorsePen.renderPreview({
+            renderPreview({
               gridData,
               maxWalls: Number.isFinite(wallCount) ? wallCount : 0,
               gridCanvas,
@@ -233,11 +240,11 @@ function analyze() {
       // Grid data is parsed+validated on upload. If missing, do it now.
       if (!gridData) {
         if (!detectedGrid) {
-          detectedGrid = window.HorsePen.detectGridDimensions(preview, detectionCanvas);
+          detectedGrid = detectGridDimensions(preview, detectionCanvas);
           detectedDims.textContent = `${detectedGrid.cols} × ${detectedGrid.rows}`;
           autoDetectInfo.style.display = "block";
         }
-        gridData = window.HorsePen.parseImageToGrid(
+        gridData = parseImageToGrid(
           preview,
           detectionCanvas,
           detectedGrid.cols,
@@ -268,10 +275,10 @@ function analyze() {
       showStatus(`Solving (MILP, up to ${budgetSec}s)…`, "success");
 
       // Prefer async MILP (worker) to avoid UI freezes; solver.js handles fallback.
-      const solvePromise = window.HorsePen.solveEnclosure(gridData, wallCount, { timeBudgetMs });
+      const solvePromise = solveEnclosure(gridData, wallCount, { timeBudgetMs });
       solution = await solvePromise;
 
-      window.HorsePen.renderResults({
+      renderResults({
         gridData,
         solution,
         maxWalls: wallCount,
@@ -325,7 +332,7 @@ function analyze() {
       if (gridData) {
         placeholder.style.display = "none";
         resultsContent.style.display = "flex";
-        window.HorsePen.renderPreview({
+        renderPreview({
           gridData,
           maxWalls: parseInt(wallCountInput.value, 10),
           gridCanvas,
@@ -359,7 +366,7 @@ window.addEventListener("resize", () => {
     resizeRaf = null;
     try {
       if (solution) {
-        window.HorsePen.renderResults({
+        renderResults({
           gridData,
           solution,
           maxWalls: parseInt(wallCountInput.value, 10),
@@ -371,7 +378,7 @@ window.addEventListener("resize", () => {
           wallListEl: wallList,
         });
       } else {
-        window.HorsePen.renderPreview({
+        renderPreview({
           gridData,
           maxWalls: parseInt(wallCountInput.value, 10),
           gridCanvas,
@@ -411,5 +418,4 @@ function validateParsedGrid(parsed) {
   const summary = `Parsed: horse (${x}, ${y}) • water ${water}/${total} • cherries ${cherries} • method ${method}`;
   return { ok: true, reason: "", summary };
 }
-
-
+}

@@ -1,13 +1,13 @@
-(() => {
-  const HP = window.HorsePen;
+import { SCORING } from "../core/constants";
+import { solveEnclosureMILPAsync } from "./milpClient";
 
   /**
    * Async solve entrypoint (non-blocking).
    * Uses MILP in a worker (exact). Presets are disabled.
    */
-  HP.solveEnclosure = async function solveEnclosure(data, maxWalls, opts = {}) {
+  export async function solveEnclosure(data, maxWalls, opts = {}) {
     const milpSolve = async (gridData) => {
-      const out = await HP.solveEnclosureMILPAsync?.(gridData, maxWalls, opts);
+      const out = await solveEnclosureMILPAsync(gridData, maxWalls, opts);
       if (!out) throw new Error("MILP returned null");
       return out;
     };
@@ -99,7 +99,7 @@
 
     const scoreOnFullGrid = (fullGridData, enclosed) => {
       const { grid, width, height } = fullGridData;
-      const cherryBonus = HP.SCORING?.CHERRY_BONUS ?? 3;
+      const cherryBonus = SCORING.CHERRY_BONUS;
       let cherriesInPen = 0;
       for (let y = 0; y < height; y++) {
         for (let x = 0; x < width; x++) {
@@ -249,7 +249,4 @@
     if (best) return best;
     if (fullAttemptErr) throw fullAttemptErr;
     throw new Error("MILP failed");
-  };
-})();
-
-
+  }

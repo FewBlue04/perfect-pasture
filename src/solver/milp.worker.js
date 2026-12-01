@@ -109,7 +109,7 @@ async function solveMILP(payload) {
 
   const M = n;
 
-  // --- Build GLPK JSON model (same formulation as milp_solver.py) ---
+  // --- Build GLPK JSON model ---
   const constraints = {};
   const ensureConstraint = (name, bnds) => {
     if (!constraints[name]) constraints[name] = { name, bnds, vars: {} };

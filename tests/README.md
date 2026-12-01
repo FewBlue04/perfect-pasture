@@ -1,32 +1,13 @@
 # Tests
 
-## Layout
-
-- `tests/fixtures/`: **test input images** (p2/p3/p4*/p5*/preview)
-- `tests/python/`: **Python test + verification scripts**
-- `tests/js/`: **Node.js test scripts** (runs the same parsing logic as the browser)
-
-## Quick commands
-
-### Python (parsing robustness)
-
 ```bash
-cd /Users/dogukanyigitpolat/repos/horsepen
-source venv/bin/activate
-python tests/python/verify_parsing_robustness.py
+npm test            # run everything once
+npm run test:watch  # re-run on change
 ```
 
-### JavaScript (Node)
+- `tests/fixtures/`: screenshot fixtures. `p2`–`p5` have distorted variants (scaled, JPEG, hue-shifted,
+  cropped) that must parse identically to their base image. `portal*.png` cover portal pairing.
+- `tests/helpers/fixtures.ts`: loads a PNG with `pngjs` and runs the recognizer the same way the app does.
+- `tests/recognizer/`: recognizer regression tests.
 
-```bash
-cd /Users/dogukanyigitpolat/repos/horsepen
-npm install
-npm run test:js
-```
-
-## Notes
-
-- The **fixtures** are intentionally committed so we can reproduce parsing/solver regressions.
-- The Node test uses `pngjs` (pure JS) to avoid native `canvas` dependencies.
-
-
+The tests run in Node with pure-JS PNG decoding, so no browser or native canvas is needed.

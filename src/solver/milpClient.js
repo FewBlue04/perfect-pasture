@@ -1,29 +1,21 @@
-(() => {
-  const HP = window.HorsePen;
+import { SCORING, TIME_BUDGET_MS, TIME_BUDGET_MS_MAX } from "../core/constants";
 
   /**
    * Exact MILP solver (non-blocking).
    *
-   * Uses `glpk.js` (WASM) in a Web Worker to solve the same MILP formulation
-   * as `milp_solver.py`, without freezing the UI.
+   * Uses `glpk.js` (WASM) in a Web Worker to solve the MILP built in
+   * `milp.worker.js`, without freezing the UI.
    *
    * Returns a promise resolving to:
    *   { area, walls: [{x,y}], enclosed: Set("x,y"), debug: {...} }
    */
-  HP.solveEnclosureMILPAsync = function solveEnclosureMILPAsync(gridData, maxWalls, opts = {}) {
-    const requested = Number(opts.timeBudgetMs ?? HP.TIME_BUDGET_MS);
-    const maxBudget = Number(HP.TIME_BUDGET_MS_MAX ?? 120_000);
-    const timeBudgetMs = Math.max(1000, Math.min(maxBudget, Number.isFinite(requested) ? requested : HP.TIME_BUDGET_MS));
+  export function solveEnclosureMILPAsync(gridData, maxWalls, opts = {}) {
+    const requested = Number(opts.timeBudgetMs ?? TIME_BUDGET_MS);
+    const maxBudget = Number(TIME_BUDGET_MS_MAX);
+    const timeBudgetMs = Math.max(1000, Math.min(maxBudget, Number.isFinite(requested) ? requested : TIME_BUDGET_MS));
     const { promise } = startWorkerSolve(gridData, maxWalls, timeBudgetMs);
     return promise;
-  };
-
-  /**
-   * Start a worker solve and return { promise, cancel }.
-   */
-  HP.startMILPWorkerSolve = function startMILPWorkerSolve(gridData, maxWalls, timeBudgetMs = HP.TIME_BUDGET_MS) {
-    return startWorkerSolve(gridData, maxWalls, timeBudgetMs);
-  };
+  }
 
   function startWorkerSolve(gridData, maxWalls, timeBudgetMs) {
     const { grid, width, height, horsePos } = gridData || {};
@@ -61,7 +53,7 @@
       })
       .filter(Boolean);
 
-    const cherryBonus = HP.SCORING?.CHERRY_BONUS ?? 3;
+    const cherryBonus = SCORING.CHERRY_BONUS;
 
     const worker = createMILPWorker();
     const solveId = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
@@ -100,7 +92,7 @@
         }
 
         // Compute score (area + cherry bonus per enclosed cherry).
-        const cherryBonus = HP.SCORING?.CHERRY_BONUS ?? 3;
+        const cherryBonus = SCORING.CHERRY_BONUS;
         let cherriesInPen = 0;
         for (let y = 0; y < height; y++) {
           for (let x = 0; x < width; x++) {
@@ -231,9 +223,5 @@
   }
 
   function createMILPWorker() {
-    const url = new URL("./src/solver/milpWorker.js", window.location.href).toString();
-    return new Worker(url, { type: "module" });
+    return new Worker(new URL("./milp.worker.js", import.meta.url), { type: "module" });
   }
-})();
-
-

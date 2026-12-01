@@ -1,7 +1,7 @@
-(() => {
-  const HP = window.HorsePen;
+// Legacy canvas renderer, ported from the original project. Phase 4 replaces it.
+import { SCORING } from "../core/constants";
 
-  HP.renderPreview = function renderPreview({
+  export function renderPreview({
     gridData,
     maxWalls,
     gridCanvas,
@@ -136,7 +136,7 @@
     }
   };
 
-  HP.renderResults = function renderResults({
+  export function renderResults({
   gridData,
   solution,
   maxWalls,
@@ -165,7 +165,7 @@
   wallsUsedEl.textContent = String(walls.length);
   wallsLeftEl.textContent = String(maxWalls - walls.length);
 
-  const cherryBonus = HP.SCORING?.CHERRY_BONUS ?? 3;
+  const cherryBonus = SCORING.CHERRY_BONUS;
   let cherriesInPen = 0;
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
@@ -360,42 +360,6 @@
     return cell;
   }
 
-  HP.countReachable = function countReachable(gridData) {
-  if (!gridData?.horsePos) return 0;
-  const { grid, width, height, horsePos } = gridData;
-
-  const visited = new Set();
-  const queue = [horsePos];
-  visited.add(`${horsePos.x},${horsePos.y}`);
-
-  while (queue.length > 0) {
-    const pos = queue.shift();
-    const neighbors = [
-      { x: pos.x - 1, y: pos.y },
-      { x: pos.x + 1, y: pos.y },
-      { x: pos.x, y: pos.y - 1 },
-      { x: pos.x, y: pos.y + 1 },
-    ];
-
-    for (const n of neighbors) {
-      const nKey = `${n.x},${n.y}`;
-      if (
-        n.x >= 0 &&
-        n.x < width &&
-        n.y >= 0 &&
-        n.y < height &&
-        !visited.has(nKey) &&
-        grid[n.y][n.x] !== "water"
-      ) {
-        visited.add(nKey);
-        queue.push(n);
-      }
-    }
-  }
-
-  return visited.size;
-};
-
   // Helper: Convert HSL to RGB (for portal color-coding)
   // h: hue in degrees [0, 360), s: saturation [0, 1], l: lightness [0, 1]
   // Returns [r, g, b] with values [0, 255]
@@ -426,6 +390,3 @@
       Math.round((b1 + m) * 255)
     ];
   }
-})();
-
-

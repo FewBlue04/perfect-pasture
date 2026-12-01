@@ -1,6 +1,4 @@
-(() => {
-  const HP = window.HorsePen;
-  const THRESHOLDS = HP.THRESHOLDS;
+// Legacy screenshot recognizer, ported from the original project. Phase 3 replaces it.
 
   // Gaussian blur helper function
   function applyGaussianBlur(pixels, width, height, radius) {
@@ -205,7 +203,7 @@
     return Math.max(boundaryRatio(colProfile), boundaryRatio(rowProfile));
   }
 
-  HP.detectGridDimensionsFromPixels = function detectGridDimensionsFromPixels(pixels, width, height, useMultiscale = true, trimEdges = 8) {
+  export function detectGridDimensionsFromPixels(pixels, width, height, useMultiscale = true, trimEdges = 8) {
     // Trim edges to reduce border artifacts
     const trim = Math.min(trimEdges, Math.floor(Math.min(width, height) / 4));
     const trimLeft = trim;
@@ -339,7 +337,7 @@
     }
   };
 
-  HP.detectGridDimensions = function detectGridDimensions(img, detectionCanvas, useMultiscale = true, trimEdges = 8) {
+  export function detectGridDimensions(img, detectionCanvas, useMultiscale = true, trimEdges = 8) {
     const canvas = detectionCanvas;
     const ctx = canvas.getContext("2d");
 
@@ -348,7 +346,7 @@
     ctx.drawImage(img, 0, 0);
 
     const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    return HP.detectGridDimensionsFromPixels(imgData.data, canvas.width, canvas.height, useMultiscale, trimEdges);
+    return detectGridDimensionsFromPixels(imgData.data, canvas.width, canvas.height, useMultiscale, trimEdges);
   };
 
   function detectGridSingleScale(pixels, width, height, trimLeft, trimRight, trimTop, trimBottom) {
@@ -721,7 +719,7 @@
     };
   }
 
-  HP.parsePixelsToGrid = function parsePixelsToGrid(pixelsOriginal, width, height, cols, rows, blurRadius = 0.0) {
+  export function parsePixelsToGrid(pixelsOriginal, width, height, cols, rows, blurRadius = 0.0) {
     // Compute grid geometry (offset + cell sizes) on ORIGINAL pixels
     const geom = computeGridGeometry(pixelsOriginal, width, height, cols, rows);
     const x0 = geom.x0;
@@ -758,17 +756,6 @@
     if (blockiness > 1.6 && minCellPx < 35) {
       waterThresh.bMin = Math.max(30, waterThresh.bMin - 2);
     }
-
-    console.log(
-      `[JS] Grid ${cols}x${rows}, geom:`,
-      { x0, y0, cellW, cellH },
-      'Color clusters:',
-      colorClusters.method,
-      'Water thresh:',
-      waterThresh,
-      'blockiness:',
-      blockiness.toFixed(3)
-    );
 
     const grid = [];
     let horsePos = null;
@@ -910,7 +897,7 @@
     return { grid, width: cols, height: rows, horsePos, portalPairs, debug };
   };
 
-  HP.parseImageToGrid = function parseImageToGrid(img, detectionCanvas, cols, rows, blurRadius = 0.0) {
+  export function parseImageToGrid(img, detectionCanvas, cols, rows, blurRadius = 0.0) {
     const canvas = detectionCanvas;
     const ctx = canvas.getContext("2d");
 
@@ -919,7 +906,7 @@
     ctx.drawImage(img, 0, 0);
 
     const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    return HP.parsePixelsToGrid(imgData.data, canvas.width, canvas.height, cols, rows, blurRadius);
+    return parsePixelsToGrid(imgData.data, canvas.width, canvas.height, cols, rows, blurRadius);
   };
 
   function findHorseByBrightestSquare(pixels, width, height, geom, rows, cols) {
@@ -1185,6 +1172,3 @@
 
     return out;
   }
-})();
-
-

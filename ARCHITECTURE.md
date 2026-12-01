@@ -1,112 +1,45 @@
-## Overview
+# Architecture
 
-This repo is a **static browser app** that:
-
-- Loads a game screenshot.
-- Auto-detects the tile grid size (rows/cols).
-- Grid size is **not user-editable**; the UI only shows the detected value.
-- Classifies each tile as **water / grass / horse** using fixed thresholds.
-- Runs a solver to place up to **N wall tiles** that prevent the horse from reaching the map edge.
-- Renders the solution grid + wall coordinates.
-
-Entry point: `index.html`
-
-## Directory structure
-
-- `index.html`
-  - HTML layout only (no big inline JS/CSS).
-  - Loads `styles.css` and JS files via `<script defer ...>` (no bundler).
-- `styles.css`
-  - All UI styling.
-- `src/main.js`
-  - Wires DOM events.
-  - Calls image/grid parsing + solver + renderer.
-- `src/constants.js`
-  - Fixed detection thresholds and solver time budget.
-- `src/image.js`
-  - `detectGridDimensions(img, canvas)`:
-    - Uses grayscale gradient autocorrelation to estimate cell size → rows/cols.
-  - `parseImageToGrid(img, canvas, cols, rows)`:
-    - Samples multiple points per cell.
-    - Classifies: `water | grass | horse`.
-- `src/render.js`
-  - `renderResults(...)`:
-    - Updates stats.
-    - Draws the grid overlay and walls.
-  - `countReachable(gridData)`:
-    - Measures baseline reachable area for efficiency.
-- `src/solver/solver.js`
-  - Public solver entrypoint. Chooses which solver strategy to run.
-- `src/solver/milpSolver.js`
-  - Exact MILP solver in the browser (uses WASM-backed `glpk.js` inside a Web Worker).
-- `src/solver/milpWorker.js`
-  - The actual Web Worker module that runs GLPK + builds/solves the MILP.
+Perfect Pasture is a static single-page app: Vite + TypeScript + Preact, no server. Everything,
+including the solver, runs in the browser.
 
 ## Data flow
 
-1. **Upload** → `src/main.js:handleFile()`
-2. Auto grid detect → `HorsePen.detectGridDimensions()`
-3. Parse to grid → `HorsePen.parseImageToGrid()`
-4. Solve → `HorsePen.findOptimalEnclosure()`
-5. Render → `HorsePen.renderResults()`
+1. **Upload:** the user drops a screenshot (`src/app/legacyController.js`).
+2. **Recognize:** `detectGridDimensions` estimates the grid size from the spacing of the grid lines,
+   then `parseImageToGrid` classifies every tile and pairs portals by color (`src/legacy/recognizer.js`).
+3. **Solve:** `solveEnclosure` (`src/solver/solve.js`) sends the grid to a Web Worker
+   (`src/solver/milp.worker.js`), which builds the MILP and solves it with GLPK compiled to WASM.
+   `src/solver/milpClient.js` verifies the answer with a flood fill from the horse and computes the score.
+4. **Render:** `renderResults` draws the board, walls, and pen on a canvas (`src/legacy/render.js`).
 
-## JS namespace
+## The model
 
-All runtime code attaches to a single global namespace:
+For each passable tile _v_: binary `r_v` (in the pen) and `w_v` (wall).
 
-- `window.HorsePen`
+- `r_horse = 1`, `w_horse = 0`; `r_v = 0` on every edge tile.
+- Closure: for every adjacent pair (and every portal pair) _u_, _v_: `r_u ≤ r_v + w_v`.
+- Connectivity: single-commodity flow from the horse, with flow only between pen tiles, so every pen
+  tile is reachable from the horse.
+- Budget: `Σ w_v ≤ k`. Walls are forbidden on cherries and portals.
+- Objective: maximize `Σ r_v · value(v)`, where each tile is worth 1 and a cherry adds 3.
 
-This keeps files split/organized without requiring ES module support or a bundler.
+If the time budget runs out, `solve.js` retries on smaller crops around the horse.
 
-## Core model
+## Layout
 
-We build a **grid graph** where:
+```
+index.html               Vite entry
+src/main.tsx             mounts <App/>
+src/app/App.tsx          page markup (Preact)
+src/app/legacyController.js   UI wiring from the original project
+src/core/constants.ts    scoring and time-budget constants
+src/legacy/              original recognizer and renderer (ES modules)
+src/solver/              solve entry point, worker client, MILP worker
+vendor/glpk/             glpk.js + WASM
+tests/                   Vitest suites and fixture screenshots
+```
 
-- Nodes = passable tiles (`grass` + `horse`)
-- Edges = 4-neighborhood adjacency
-- Water tiles are removed from the graph.
-
-Placing a wall on a tile removes that node from the graph.
-
-The solution is **valid** if, after removing the wall nodes, the horse cannot reach any **map edge** tile (otherwise it can step out of bounds).
-
-Objective: maximize the number of reachable tiles (enclosed area), with at most **N** walls.
-
-## Solver strategy (current + next)
-
-### Heuristic (current)
-
-The solver is fully MILP-based in the browser; there is no heuristic or preset path.
-
-It is good for quick feedback, but it is **not guaranteed optimal**.
-
-### Exact solver for small k (next step)
-
-To guarantee optimal results for small wall counts (e.g. **k=13** on `tests/fixtures/preview.webp`), the next step is to add an **exact** algorithm based on **important separators** (parameterized by k).
-
-High level:
-
-- Add a super-sink connected to all boundary tiles.
-- Enumerate all **important vertex separators** of size ≤ k between horse and sink.
-- Pick the separator that yields the **largest reachable component** from the horse.
-
-This is exponential in k in the worst case, but practical for small k on grids of this size and can be capped at **10 seconds**.
-
-### MILP proof / verification (Python)
-
-For `tests/fixtures/preview.webp` and `tests/fixtures/p2.png`, `milp_solver.py` contains a Mixed Integer Linear Programming formulation
-that finds **area=95 with k=13** in a couple seconds using CBC (via PuLP).
-
-### MILP in the browser (JS)
-
-The web app uses a vendored copy of `glpk.js` (WASM) inside a Web Worker and
-builds the **same MILP formulation** in `src/solver/milpSolver.js` for non-preset layouts.
-
-## Extending / modifying
-
-- **Change thresholds**: edit `src/constants.js`.
-- **Change detection**: edit `src/image.js`.
-- **Change solver**: implement additional solvers under `src/solver/` and dispatch in `src/solver/solver.js`.
-- **UI changes**: `index.html` + `styles.css`.
-
-
+Files under `src/legacy/`, `src/solver/`, and `src/app/legacyController.js` are ported from the original
+project with minimal changes. The roadmap replaces them in stages: solver (HiGHS, full scoring), map
+editor, recognizer, and UI.

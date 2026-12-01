@@ -1,0 +1,17 @@
+{
+  "$comment": "Real enclose.horse boards supplied by Matthew Dietsch, 2026-11-30. walls = the puzzle's wall limit. optimalScore is filled in once known. A translucent grey block is the game's wall-placement preview under the mouse pointer, not a placed wall: the tile underneath is grass.",
+  "maps": [
+    { "file": "walls-06.png", "walls": 6, "features": ["bees", "cherries"] },
+    { "file": "walls-08.png", "walls": 8, "features": ["cherries"] },
+    { "file": "walls-10.png", "walls": 10, "features": ["apples", "cherries"] },
+    { "file": "walls-10-aura.png", "walls": 10, "features": ["portals"] },
+    { "file": "walls-12.png", "walls": 12, "features": ["apples"] },
+    { "file": "walls-13.png", "walls": 13, "features": ["apples", "cherries"] },
+    { "file": "walls-13-corner-case.png", "walls": 13, "features": ["apples", "portals", "cursor-wall-preview"] },
+    { "file": "walls-13-pointillism.png", "walls": 13, "features": ["apples", "bees", "cherries", "portals", "cursor-wall-preview"] },
+    { "file": "walls-14.png", "walls": 14, "features": ["portals-8-colors", "cursor-wall-preview"] },
+    { "file": "walls-14-gridlock.png", "walls": 14, "features": ["large-grid"] },
+    { "file": "walls-16.png", "walls": 16, "features": ["apples", "bees", "cherries"] },
+    { "file": "walls-19.png", "walls": 19, "features": ["apples", "bees", "cherries", "no-water"] }
+  ]
+}
