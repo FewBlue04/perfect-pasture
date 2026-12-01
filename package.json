@@ -3,8 +3,31 @@
   "version": "0.1.0",
   "private": true,
   "description": "Find the highest-scoring pen for the enclose.horse daily puzzle.",
+  "keywords": [
+    "enclose.horse",
+    "puzzle",
+    "solver",
+    "milp",
+    "highs",
+    "preact"
+  ],
+  "homepage": "https://fewblue04.github.io/perfect-pasture/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/FewBlue04/perfect-pasture.git"
+  },
+  "bugs": {
+    "url": "https://github.com/FewBlue04/perfect-pasture/issues"
+  },
   "license": "MIT",
+  "author": "Matthew Dietsch (https://github.com/FewBlue04)",
+  "contributors": [
+    "Yigit Polat (https://github.com/dyigitpolat)"
+  ],
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -p . && vite build",
@@ -14,7 +37,8 @@
     "typecheck": "tsc -p .",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run build"
   },
   "dependencies": {
     "highs": "^1.16.0",
@@ -23,8 +47,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@preact/preset-vite": "^2.10.6",
-    "@types/jpeg-js": "^0.3.0",
-    "@types/node": "^26.6.11",
+    "@types/node": "^22.20.7",
     "@types/pngjs": "^6.0.5",
     "eslint": "^10.16.0",
     "globals": "^17.14.0",
