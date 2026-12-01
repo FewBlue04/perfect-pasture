@@ -104,18 +104,19 @@ export function portalCounts(board: Board): Map<string, number> {
 }
 
 /**
- * The recognizer's flagged tiles (positions on the board as read) that are still unchanged on the edited
- * board. A flag is dropped once its tile is repainted or its row or column is removed.
+ * Where the recognizer's flagged tiles (positions on the board as read) are now on the edited board, for those
+ * still unchanged. Flags follow rows and columns added or removed on the top or left (via `origin`), and are
+ * dropped once their tile is repainted or its row or column is removed.
  */
 export function stillUncertain(read: Board, flagged: Point[], now: Board): Point[] {
   const o = read.origin ?? { x: 0, y: 0 };
   const n = now.origin ?? { x: 0, y: 0 };
-  return flagged.filter((p) => {
+  return flagged.flatMap((p) => {
     const q = { x: p.x + o.x - n.x, y: p.y + o.y - n.y };
-    if (!inBounds(now, q)) return false;
+    if (!inBounds(now, q)) return [];
     const before = read.tiles[indexOf(read, p)];
     const after = now.tiles[indexOf(now, q)];
-    return before.kind === after.kind && before.portal === after.portal;
+    return before.kind === after.kind && before.portal === after.portal ? [q] : [];
   });
 }
 

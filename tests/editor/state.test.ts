@@ -132,12 +132,20 @@ describe("stillUncertain", () => {
     expect(dropped).toEqual([]);
   });
 
-  it("follows a tile when a row is added on top", () => {
+  it("moves flags with their tiles when a row is added on top or a column removed on the left", () => {
     const grown = resizeBoard(read, "top", 1);
-    expect(stillUncertain(read, flagged, grown)).toHaveLength(2);
-    // The flag's tile is still compared correctly after the shift: repainting its new position drops it.
+    expect(stillUncertain(read, flagged, grown)).toEqual([
+      { x: 1, y: 2 },
+      { x: 2, y: 3 },
+    ]);
+    // Repainting a flagged tile at its new position drops that flag.
     expect(stillUncertain(read, flagged, applyTool(grown, { x: 1, y: 2 }, "water"))).toEqual([
-      { x: 2, y: 2 },
+      { x: 2, y: 3 },
+    ]);
+    const narrowed = resizeBoard(read, "left", -1);
+    expect(stillUncertain(read, flagged, narrowed)).toEqual([
+      { x: 0, y: 1 },
+      { x: 1, y: 2 },
     ]);
   });
 });
