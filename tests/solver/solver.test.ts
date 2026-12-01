@@ -1,8 +1,11 @@
+// The solver end to end (model, HiGHS, pipeline): game rules on hand-made boards, then exact agreement with
+// brute force on 200 random boards.
 import { describe, expect, it } from "vitest";
-import { boardFromText, boardToText, type Board, type Tile } from "../../src/core/board";
-import { evaluate, wallPlacementErrors } from "../../src/core/evaluate";
+import { boardFromText, boardToText, indexOf, type Board, type Tile } from "../../src/core/board";
+import { evaluate } from "../../src/core/evaluate";
 import type { SolveOutcome } from "../../src/solver/pipeline";
 import { bruteForceBest } from "../helpers/bruteForce";
+import { wallPlacementErrors } from "../helpers/referee";
 import { solveBoard } from "../helpers/solve";
 
 /** Every solved answer must be legal, enclosed, honestly scored, and free of useless walls. */
@@ -44,7 +47,7 @@ describe("solver: rules", () => {
     const brute = bruteForceBest(board, 3)!;
     expect(out.evaluation.breakdown.score).toBe(brute.score);
     // Every wall stands on grass, never on the bee.
-    for (const w of out.walls) expect(board.tiles[w.y * board.width + w.x].kind).toBe("grass");
+    for (const w of out.walls) expect(board.tiles[indexOf(board, w)].kind).toBe("grass");
   });
 
   it("excludes bees when that scores higher, and includes apples", async () => {
@@ -128,12 +131,18 @@ describe("solver: matches brute force on random boards", () => {
   }
 
   const cases = Array.from({ length: 200 }, (_, i) => i + 1);
-  const kinds: string[] = [];
+  const maxWallsFor = (seed: number) => seed % 6; // 0..5
+  // Each seed is solved once and shared, so the summary test below also works when run on its own.
+  const solved = new Map<number, Promise<SolveOutcome>>();
+  const solveSeed = (seed: number) => {
+    if (!solved.has(seed)) solved.set(seed, solveBoard(randomBoard(seed), maxWallsFor(seed)));
+    return solved.get(seed)!;
+  };
+
   it.each(cases)("seed %i", async (seed) => {
     const board = randomBoard(seed);
-    const maxWalls = seed % 6; // 0..5
-    const out = await solveBoard(board, maxWalls);
-    kinds.push(out.kind);
+    const maxWalls = maxWallsFor(seed);
+    const out = await solveSeed(seed);
     if (out.kind === "invalid") return; // e.g. the two portals landed on the same tile
     const brute = bruteForceBest(board, maxWalls);
     const context = `\n${boardToText(board).join("\n")}\nk=${maxWalls}`;
@@ -148,8 +157,9 @@ describe("solver: matches brute force on random boards", () => {
     }
   });
 
-  it("the random boards actually exercise the solver (most are solvable)", () => {
-    const solved = kinds.filter((k) => k === "solved").length;
-    expect(solved, JSON.stringify(kinds)).toBeGreaterThanOrEqual(cases.length / 2);
+  it("the random boards actually exercise the solver (most are solvable)", async () => {
+    const kinds = (await Promise.all(cases.map(solveSeed))).map((o) => o.kind);
+    const solvedCount = kinds.filter((k) => k === "solved").length;
+    expect(solvedCount, JSON.stringify(kinds)).toBeGreaterThanOrEqual(cases.length / 2);
   });
 });

@@ -3,8 +3,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { boardToFixture, type BoardFixture } from "../../src/core/board";
+import { boardToFixture, indexOf, type BoardFixture } from "../../src/core/board";
 import { recognize } from "../../src/recognize";
+import type { RgbaImage } from "../../src/recognize/image";
 import manifest from "../fixtures/maps/manifest.json";
 import { FIXTURES_DIR } from "../helpers/fixtures";
 import { jpegRoundTrip, loadFixtureImage, scaleImage } from "../helpers/image";
@@ -43,7 +44,7 @@ describe("all 9 portal colors (tests/fixtures/portal-colors.json)", () => {
     });
     for (const [color, cells] of Object.entries(ref.pairs) as [string, [number, number][]][]) {
       for (const [x, y] of cells)
-        expect(r.board.tiles[y * r.board.width + x], `${color} at (${x}, ${y})`).toEqual({
+        expect(r.board.tiles[indexOf(r.board, { x, y })], `${color} at (${x}, ${y})`).toEqual({
           kind: "portal",
           portal: color,
         });
@@ -54,10 +55,7 @@ describe("all 9 portal colors (tests/fixtures/portal-colors.json)", () => {
 });
 
 describe("robust to smaller and compressed screenshots", () => {
-  const variants: [
-    string,
-    (img: ReturnType<typeof loadFixtureImage>) => ReturnType<typeof loadFixtureImage>,
-  ][] = [
+  const variants: [string, (img: RgbaImage) => RgbaImage][] = [
     ["75% size", (img) => scaleImage(img, 0.75)],
     ["50% size", (img) => scaleImage(img, 0.5)],
     ["JPEG quality 70", (img) => jpegRoundTrip(img, 70)],
@@ -69,7 +67,8 @@ describe("robust to smaller and compressed screenshots", () => {
   it.each(cases)("%s reads the same board", (_, file, distort) => {
     const r = recognize(distort(loadFixtureImage(`maps/${file}`)));
     const { rows, portals } = expectedBoard(file);
-    expect(boardToFixture(r.board).rows).toEqual(rows);
-    expect(boardToFixture(r.board).portals).toEqual(portals);
+    const got = boardToFixture(r.board);
+    expect(got.rows).toEqual(rows);
+    expect(got.portals).toEqual(portals);
   });
 });

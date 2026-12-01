@@ -4,7 +4,7 @@ import type { Board } from "../core/board";
 import { countOf } from "../core/format";
 import { validateBoard } from "../core/validate";
 import { Editor } from "../editor/Editor";
-import { blankBoard, startHistory, type History } from "../editor/state";
+import { blankBoard, startHistory, stillUncertain, type History } from "../editor/state";
 import { StaticBoard } from "../render/StaticBoard";
 import { SpriteIcon } from "../render/SpriteIcon";
 import { BOARD_COLORS } from "../render/sprites";
@@ -68,16 +68,7 @@ export function App() {
   // A flagged tile stops being flagged once the user changes it.
   const uncertain =
     screenshot && board && !uncertainDismissed
-      ? screenshot.uncertain.filter((p) => {
-          const o = screenshot.board.origin ?? { x: 0, y: 0 };
-          const now = board.origin ?? { x: 0, y: 0 };
-          const x = p.x + o.x - now.x;
-          const y = p.y + o.y - now.y;
-          if (x < 0 || y < 0 || x >= board.width || y >= board.height) return false;
-          const before = screenshot.board.tiles[p.y * screenshot.board.width + p.x];
-          const after = board.tiles[y * board.width + x];
-          return before.kind === after.kind && before.portal === after.portal;
-        })
+      ? stillUncertain(screenshot.board, screenshot.uncertain, board)
       : [];
 
   const solution = result?.outcome

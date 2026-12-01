@@ -6,6 +6,7 @@ import { runPenModel } from "../../src/solver/runHighs";
 
 let highs: Promise<Highs> | null = null;
 
+/** Validates, models and solves a board exactly as the app does, with HiGHS loaded once per test file. */
 export async function solveBoard(board: Board, maxWalls: number, timeLimitSec = 30): Promise<SolveOutcome> {
   const prepared = prepareSolve(board, maxWalls);
   if (prepared.kind !== "model") return prepared;

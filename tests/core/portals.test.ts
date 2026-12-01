@@ -1,5 +1,13 @@
+// The 9-color portal palette: hue matching, labels and display colors.
 import { describe, expect, it } from "vitest";
-import { PORTAL_COLORS, hueDistance, nearestPortalColor, portalLabel } from "../../src/core/portals";
+import {
+  PORTAL_COLORS,
+  hueDistance,
+  nearestPortalColor,
+  portalColor,
+  portalHex,
+  portalLabel,
+} from "../../src/core/portals";
 
 describe("portal palette", () => {
   it("has the game's 9 colors", () => {
@@ -44,5 +52,13 @@ describe("portal palette", () => {
   it("labels extra pairs of a color with a number", () => {
     expect(portalLabel("light-blue")).toBe("light blue");
     expect(portalLabel("orange-2")).toBe("orange 2");
+  });
+
+  it("falls back to the base color for numbered ids, and to grey for unknown ids", () => {
+    expect(portalColor("orange-2")?.id).toBe("orange");
+    expect(portalHex("orange-2")).toBe(portalHex("orange"));
+    expect(portalColor("x")).toBeUndefined();
+    expect(portalLabel("x")).toBe("x");
+    expect(portalHex("x")).toBe("#b8b8b8");
   });
 });

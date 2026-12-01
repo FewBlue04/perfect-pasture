@@ -3,6 +3,7 @@
 import { buildNeighbors, canWall, horseIndex, pointOf, type Board, type Point } from "../../src/core/board";
 import { evaluate } from "../../src/core/evaluate";
 
+/** The best enclosed score with at most `maxWalls` walls, and walls achieving it; null if none encloses. */
 export function bruteForceBest(board: Board, maxWalls: number): { score: number; walls: Point[] } | null {
   // Only walls the horse could ever touch can matter.
   const neighbors = buildNeighbors(board);

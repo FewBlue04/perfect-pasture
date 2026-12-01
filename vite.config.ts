@@ -8,7 +8,7 @@ export default defineConfig({
   worker: { format: "es" },
   test: {
     include: ["tests/**/*.test.ts"],
-    // Recognizer fixture tests decode full-size PNGs; give them room.
-    testTimeout: 120_000,
+    // Real-puzzle tests decode full-size PNGs and solve; the slowest takes about 4 s.
+    testTimeout: 30_000,
   },
 });

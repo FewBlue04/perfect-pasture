@@ -5,7 +5,7 @@
 // tiles. Screenshots that aren't cropped to the board are deferred (see README roadmap, "Later").
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
-import { boardToFixture, portalGroups, pointOf } from "../../src/core/board";
+import { boardToFixture, pointOf, portalGroups } from "../../src/core/board";
 import { recognize } from "../../src/recognize";
 import { FIXTURES_DIR } from "../helpers/fixtures";
 import { loadFixtureImage } from "../helpers/image";
@@ -69,6 +69,29 @@ describe("portals", () => {
       const [a, b] = g.map((i) => pointOf(board, i));
       expect(Math.abs(a.x - b.x) + Math.abs(a.y - b.y)).toBe(2);
     }
+  });
+
+  it("portal.png: 3 pairs around the horse, read tile for tile", () => {
+    // Read off the screenshot by eye: light blue (a), dark blue (b) and purple (d) pairs, and a little pond.
+    const r = read("portal.png");
+    expect(boardToFixture(r.board)).toEqual({
+      rows: [
+        "............",
+        ".a........b.",
+        "............",
+        "............",
+        ".....d......",
+        "............",
+        "............",
+        "............",
+        ".....~......",
+        "....~b~.....",
+        "...~aHd~....",
+        "....~~~.....",
+      ],
+      portals: { a: "light-blue", b: "dark-blue", d: "purple" },
+    });
+    expect(r.uncertain).toEqual([]);
   });
 
   it("portal_cherries.png: 7 pairs and 2 cherries, not confused with each other", () => {

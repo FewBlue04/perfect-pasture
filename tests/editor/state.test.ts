@@ -1,14 +1,17 @@
+// Editor operations: painting, portal colors, resizing, undo/redo, and which flagged tiles stay flagged.
 import { describe, expect, it } from "vitest";
-import { boardFromFixture, boardFromText, boardToFixture, boardToText } from "../../src/core/board";
+import { boardFromText, boardToText } from "../../src/core/board";
 import { validateBoard } from "../../src/core/validate";
 import {
   applyTool,
   blankBoard,
   nextPortalColor,
+  portalCounts,
   record,
   redo,
   resizeBoard,
   startHistory,
+  stillUncertain,
   undo,
 } from "../../src/editor/state";
 
@@ -59,6 +62,7 @@ describe("nextPortalColor", () => {
     expect(nextPortalColor(b, "orange")).toBe("orange");
     b = applyTool(b, { x: 1, y: 0 }, "portal", "orange");
     expect(nextPortalColor(b, "orange")).toBe("red"); // first color in the palette with a free slot
+    expect(portalCounts(b)).toEqual(new Map([["orange", 2]]));
   });
 });
 
@@ -106,16 +110,34 @@ describe("history", () => {
   });
 });
 
-describe("fixture format", () => {
-  it("round-trips named portal colors through letters", () => {
-    let b = blankBoard(5, 5);
-    b = applyTool(b, { x: 0, y: 0 }, "portal", "dark-blue");
-    b = applyTool(b, { x: 4, y: 4 }, "portal", "dark-blue");
-    b = applyTool(b, { x: 4, y: 0 }, "portal", "light-blue");
-    b = applyTool(b, { x: 0, y: 4 }, "portal", "light-blue");
-    const fixture = boardToFixture(b);
-    expect(fixture.rows).toEqual(["a...b", ".....", "..H..", ".....", "b...a"]);
-    expect(fixture.portals).toEqual({ a: "dark-blue", b: "light-blue" });
-    expect(boardFromFixture(fixture)).toEqual(b);
+describe("stillUncertain", () => {
+  const read = { ...boardFromText(["~~~~", "~.H~", "~..~", "~~~~"]), origin: { x: 0, y: 0 } };
+  const flagged = [
+    { x: 1, y: 1 },
+    { x: 2, y: 2 },
+  ];
+
+  it("keeps flags on tiles the user hasn't changed", () => {
+    expect(stillUncertain(read, flagged, read)).toEqual(flagged);
+  });
+
+  it("drops a flag once its tile is repainted", () => {
+    const edited = applyTool(read, { x: 1, y: 1 }, "water");
+    expect(stillUncertain(read, flagged, edited)).toEqual([{ x: 2, y: 2 }]);
+  });
+
+  it("drops a flag whose row was removed", () => {
+    const shrunk = resizeBoard(read, "bottom", -1);
+    const dropped = stillUncertain(read, [{ x: 1, y: 3 }], shrunk);
+    expect(dropped).toEqual([]);
+  });
+
+  it("follows a tile when a row is added on top", () => {
+    const grown = resizeBoard(read, "top", 1);
+    expect(stillUncertain(read, flagged, grown)).toHaveLength(2);
+    // The flag's tile is still compared correctly after the shift: repainting its new position drops it.
+    expect(stillUncertain(read, flagged, applyTool(grown, { x: 1, y: 2 }, "water"))).toEqual([
+      { x: 2, y: 2 },
+    ]);
   });
 });

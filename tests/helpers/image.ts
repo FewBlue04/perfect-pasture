@@ -1,3 +1,4 @@
+// Loads fixture screenshots in Node (pngjs) and distorts them like real-world screenshots.
 import fs from "node:fs";
 import path from "node:path";
 import jpeg from "jpeg-js";
@@ -5,6 +6,7 @@ import { PNG } from "pngjs";
 import type { RgbaImage } from "../../src/recognize/image";
 import { FIXTURES_DIR } from "./fixtures";
 
+/** Decodes a PNG from tests/fixtures/ (path relative to that folder). */
 export function loadFixtureImage(file: string): RgbaImage {
   const png = PNG.sync.read(fs.readFileSync(path.join(FIXTURES_DIR, file)));
   return { width: png.width, height: png.height, data: png.data };

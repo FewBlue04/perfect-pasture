@@ -1,15 +1,6 @@
 // Plays a set of walls out on a board and scores the pen: the ground truth that every solver answer is
 // checked against.
-import {
-  buildNeighbors,
-  canWall,
-  horseIndex,
-  indexOf,
-  inBounds,
-  isEdge,
-  type Board,
-  type Point,
-} from "./board";
+import { buildNeighbors, horseIndex, indexOf, isEdge, type Board, type Point } from "./board";
 import { isItem, tileValue, type Item } from "./scoring";
 
 /** A pen's score and what it is made of. */
@@ -73,22 +64,4 @@ function scoreRegion(board: Board, region: Iterable<number>): ScoreBreakdown {
     if (isItem(tile.kind)) items[tile.kind]++;
   }
   return { tiles, items, score };
-}
-
-/** Problems with a proposed wall placement, independent of whether it encloses the horse. */
-export function wallPlacementErrors(board: Board, walls: Point[], maxWalls: number): string[] {
-  const errors: string[] = [];
-  if (walls.length > maxWalls) errors.push(`uses ${walls.length} walls, limit is ${maxWalls}`);
-  const seen = new Set<number>();
-  for (const w of walls) {
-    if (!inBounds(board, w)) {
-      errors.push(`wall (${w.x}, ${w.y}) is off the board`);
-      continue;
-    }
-    const i = indexOf(board, w);
-    if (seen.has(i)) errors.push(`wall (${w.x}, ${w.y}) is placed twice`);
-    seen.add(i);
-    if (!canWall(board, i)) errors.push(`wall (${w.x}, ${w.y}) is not on empty grass`);
-  }
-  return errors;
 }

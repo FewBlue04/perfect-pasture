@@ -1,3 +1,4 @@
+// Grid fitting: the right tile count on every real screenshot, at full size and shrunk.
 import { describe, expect, it } from "vitest";
 import { findGrid } from "../../src/recognize/grid";
 import { loadFixtureImage, scaleImage } from "../helpers/image";
