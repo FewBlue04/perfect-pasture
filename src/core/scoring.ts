@@ -11,7 +11,8 @@ export const ITEM_BONUS = {
 
 export type Item = keyof typeof ITEM_BONUS;
 
-export const isItem = (kind: Tile["kind"]): kind is Item => kind in ITEM_BONUS;
+/** True for kinds that carry a bonus (cherry, apple, bee). */
+export const isItem = (kind: string): kind is Item => kind in ITEM_BONUS;
 
 /** Points a tile contributes when it is inside the pen. Water never is. */
 export function tileValue(tile: Tile): number {

@@ -2,13 +2,13 @@
 // and optionally a solved pen (wheat, gold edge) with its walls, problem and uncertain tiles, the hovered
 // tile with its portal partner, and the original screenshot as a translucent overlay.
 
-import { horseIndex, indexOf, portalGroups, type Board, type Point } from "../core/board";
+import { horseIndex, indexOf, pointOf, portalGroups, type Board, type Point } from "../core/board";
 import { PORTAL_COLORS, portalHex } from "../core/portals";
 import { BOARD_COLORS as C, drawSprite } from "./sprites";
 
 /** Where the board sits inside the source screenshot, for the comparison overlay. */
 export interface ScreenshotOverlay {
-  image: CanvasImageSource;
+  image: HTMLImageElement;
   /** Pixel position of tile (0, 0)'s top-left corner in the screenshot, and tile size in screenshot pixels. */
   x0: number;
   y0: number;
@@ -109,7 +109,7 @@ export function drawBoard(canvas: HTMLCanvasElement, opts: DrawOptions) {
     const tile = board.tiles[indexOf(board, opts.hover)];
     if (tile?.kind === "portal") {
       for (const j of portalGroups(board).get(tile.portal ?? "") ?? []) {
-        const q = { x: j % board.width, y: Math.floor(j / board.width) };
+        const q = pointOf(board, j);
         if (q.x === opts.hover.x && q.y === opts.hover.y) continue;
         ring(ctx, q, cell);
         ctx.save();
@@ -167,9 +167,8 @@ function drawOverlay(
   h: number,
 ) {
   const scale = cell / o.cell;
-  const img = o.image as HTMLImageElement;
-  const iw = img.naturalWidth || (img as unknown as { width: number }).width;
-  const ih = img.naturalHeight || (img as unknown as { height: number }).height;
+  const iw = o.image.naturalWidth || o.image.width;
+  const ih = o.image.naturalHeight || o.image.height;
   ctx.save();
   ctx.beginPath();
   ctx.rect(0, 0, w, h);

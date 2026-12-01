@@ -1,7 +1,6 @@
 // Turns a screenshot file into a Board with the recognizer.
-import type { Point } from "../core/board";
+import type { Board, Point } from "../core/board";
 import { recognize } from "../recognize";
-import type { Board } from "../core/board";
 
 export interface Recognized {
   board: Board;
@@ -22,11 +21,14 @@ export async function recognizeScreenshot(file: Blob): Promise<Recognized> {
   const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
   ctx.drawImage(image, 0, 0);
   const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
-  let result;
+  let result: ReturnType<typeof recognize>;
   try {
     result = recognize(pixels);
-  } catch {
-    throw new Error("Couldn't find the puzzle grid in that image. Try a screenshot cropped to the board.");
+  } catch (e) {
+    // Keep the underlying error for debugging; the user sees the friendly message.
+    throw new Error("Couldn't find the puzzle grid in that image. Try a screenshot cropped to the board.", {
+      cause: e,
+    });
   }
   const { x0, y0, cell } = result.grid;
   return {

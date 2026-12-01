@@ -1,3 +1,4 @@
+import { itemPoints } from "../core/format";
 import { SpriteIcon } from "../render/SpriteIcon";
 import { BOARD_COLORS } from "../render/sprites";
 
@@ -22,15 +23,15 @@ export function Legend({ onEdit, onNew }: { onEdit: () => void; onNew: () => voi
         </li>
         <li>
           <SpriteIcon name="cherry" background={grass} />
-          Cherry <span class="muted">+3</span>
+          Cherry <span class="muted">{itemPoints("cherry")}</span>
         </li>
         <li>
           <SpriteIcon name="apple" background={grass} />
-          Golden apple <span class="muted">+10</span>
+          Golden apple <span class="muted">{itemPoints("apple")}</span>
         </li>
         <li>
           <SpriteIcon name="bee" background={grass} />
-          Bees <span class="muted">−5</span>
+          Bees <span class="muted">{itemPoints("bee")}</span>
         </li>
       </ul>
       <div class="legend-actions">

@@ -4,7 +4,7 @@
 //   3. Portals take the nearest of the 9 measured portal colors.
 //   4. Board rules: the horse is the tile with the most white; tiles with weak evidence are flagged.
 
-import { portalGroups, type Board, type Point, type Tile } from "../core/board";
+import { pointOf, portalGroups, type Board, type Point, type Tile } from "../core/board";
 import { hueDistance, nearestPortalColor } from "../core/portals";
 import { classifyCell, measureCell, type CellReading } from "./classify";
 import { findGrid, type GridFit } from "./grid";
@@ -74,17 +74,12 @@ export function recognize(img: RgbaImage): Recognition {
     if (group[1].length !== 2) for (const i of group[1]) uncertain.add(i);
   }
 
-  const toPoint = (i: number): Point => ({ x: i % cols, y: Math.floor(i / cols) });
+  const board: Board = { width: cols, height: rows, tiles, horse: null, origin: { x: 0, y: 0 } };
+  if (horseAt >= 0) board.horse = pointOf(board, horseAt);
   return {
-    board: {
-      width: cols,
-      height: rows,
-      tiles,
-      horse: horseAt >= 0 ? toPoint(horseAt) : null,
-      origin: { x: 0, y: 0 },
-    },
+    board,
     grid,
     readings,
-    uncertain: [...uncertain].sort((a, b) => a - b).map(toPoint),
+    uncertain: [...uncertain].sort((a, b) => a - b).map((i) => pointOf(board, i)),
   };
 }

@@ -90,9 +90,14 @@ export function resizeBoard(board: Board, side: Side, delta: 1 | -1): Board {
  * that does. Falls back to `preferred` (validation will then flag the extra tile).
  */
 export function nextPortalColor(board: Board, preferred: string): string {
-  const counts = new Map([...portalGroups(board)].map(([id, tiles]) => [id, tiles.length]));
+  const counts = portalCounts(board);
   if ((counts.get(preferred) ?? 0) < 2) return preferred;
   return PORTAL_COLORS.find((c) => (counts.get(c.id) ?? 0) < 2)?.id ?? preferred;
+}
+
+/** Number of tiles placed for each portal color. */
+export function portalCounts(board: Board): Map<string, number> {
+  return new Map([...portalGroups(board)].map(([id, tiles]) => [id, tiles.length]));
 }
 
 // ---- Undo history ----

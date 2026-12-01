@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { boardToFixture, inBounds, portalGroups, type Point } from "../core/board";
+import { boardToFixture, inBounds, indexOf, type Point } from "../core/board";
+import { countOf, itemPoints } from "../core/format";
 import { PORTAL_COLORS, portalColor, portalLabel } from "../core/portals";
+import { isItem } from "../core/scoring";
 import type { BoardIssue } from "../core/validate";
 import { drawBoard, type ScreenshotOverlay } from "../render/boardCanvas";
 import { SpriteIcon } from "../render/SpriteIcon";
@@ -10,6 +12,7 @@ import {
   TOOLS,
   applyTool,
   nextPortalColor,
+  portalCounts,
   record,
   redo,
   resizeBoard,
@@ -30,7 +33,8 @@ export interface EditorProps {
   onDismissUncertain: () => void;
 }
 
-const TOOL_POINTS: Partial<Record<Tool, string>> = { cherry: "+3", apple: "+10", bee: "−5" };
+/** How long "Copied ✓" stays on the copy button. */
+const COPIED_FEEDBACK_MS = 1500;
 
 /** The tool palette and the board card. Rendered as two siblings in the workspace grid. */
 export function Editor({
@@ -173,13 +177,17 @@ export function Editor({
   }
 
   async function copyFixture() {
-    await navigator.clipboard.writeText(JSON.stringify(boardToFixture(board), null, 2));
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(boardToFixture(board), null, 2));
+    } catch {
+      return; // Clipboard access denied or unavailable: leave the button as it is.
+    }
     setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
+    setTimeout(() => setCopied(false), COPIED_FEEDBACK_MS);
   }
 
-  const counts = new Map([...portalGroups(board)].map(([id, tiles]) => [id, tiles.length]));
-  const hoverTile = hover ? board.tiles[hover.y * board.width + hover.x] : null;
+  const counts = portalCounts(board);
+  const hoverTile = hover ? board.tiles[indexOf(board, hover)] : null;
   const colorEntry = portalColor(color);
 
   return (
@@ -197,7 +205,7 @@ export function Editor({
             >
               <ToolIcon tool={t} tint={colorEntry?.hex} />
               <span class="tool-name">
-                {label} {TOOL_POINTS[t] && <span class="muted">{TOOL_POINTS[t]}</span>}
+                {label} {isItem(t) && <span class="muted">{itemPoints(t)}</span>}
               </span>
               <kbd>{key.toUpperCase()}</kbd>
             </button>
@@ -275,8 +283,8 @@ export function Editor({
         {uncertain.length > 0 && (
           <div class="notice warning uncertain-note">
             <span>
-              {uncertain.length} tile{uncertain.length === 1 ? "" : "s"} outlined in amber may be misread.
-              Check {uncertain.length === 1 ? "it" : "them"} against your screenshot.
+              {countOf(uncertain.length, "tile")} outlined in amber may be misread. Check{" "}
+              {uncertain.length === 1 ? "it" : "them"} against your screenshot.
             </span>
             <button class="link-button" onClick={onDismissUncertain}>
               Looks right

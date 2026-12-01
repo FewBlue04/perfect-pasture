@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "preact/hooks";
 import type { Board } from "../core/board";
+import { countOf } from "../core/format";
 import { validateBoard } from "../core/validate";
 import { Editor } from "../editor/Editor";
 import { blankBoard, startHistory, type History } from "../editor/state";
@@ -129,9 +130,8 @@ export function App() {
             <section class="card board-card">
               <h1 class="title">Your best pasture</h1>
               <p class="muted board-help">
-                Place the {result.outcome.walls.length} wooden wall
-                {result.outcome.walls.length === 1 ? "" : "s"} in the game. The horse can graze every wheat
-                tile and nothing else.
+                Place the {countOf(result.outcome.walls.length, "wooden wall")} in the game. The horse can
+                graze every wheat tile and nothing else.
               </p>
               <StaticBoard
                 board={result.board}

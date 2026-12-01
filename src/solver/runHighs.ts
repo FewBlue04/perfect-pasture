@@ -1,8 +1,13 @@
 // Runs a PenModel with a HiGHS instance. Shared by the Web Worker (browser) and the Node tests, so the
 // tests exercise the exact code path the app uses.
 
-import type { Highs } from "highs";
+import type { Highs, HighsCallbackMap } from "highs";
 import type { PenModel } from "./model";
+
+/** Report progress at most this often, in seconds. */
+const PROGRESS_INTERVAL_SEC = 0.2;
+/** Until it finds a feasible pen, HiGHS reports an infinite or huge placeholder primal bound. */
+const NO_SOLUTION_BOUND = 1e20;
 
 export interface HighsProgress {
   /** Best objective found so far (undefined before the first feasible pen). */
@@ -53,18 +58,16 @@ export function runPenModel(
     });
 
     let lastReport = -Infinity;
-    const callbacks = onProgress
+    const callbacks: HighsCallbackMap | undefined = onProgress
       ? {
-          [C.callbackType.mipLogging]: (event: {
-            data: { mip_primal_bound?: number; mip_dual_bound?: number; running_time?: number };
-          }) => {
+          [C.callbackType.mipLogging]: (event) => {
             const seconds = event.data.running_time ?? 0;
-            if (seconds - lastReport < 0.2) return undefined;
+            if (seconds - lastReport < PROGRESS_INTERVAL_SEC) return undefined;
             lastReport = seconds;
             const primal = event.data.mip_primal_bound;
             onProgress({
               primal:
-                primal !== undefined && Number.isFinite(primal) && Math.abs(primal) < 1e20
+                primal !== undefined && Number.isFinite(primal) && Math.abs(primal) < NO_SOLUTION_BOUND
                   ? primal
                   : undefined,
               dual: event.data.mip_dual_bound,
@@ -75,7 +78,7 @@ export function runPenModel(
         }
       : undefined;
 
-    const { modelStatus } = m.run(callbacks as Parameters<typeof m.run>[0]);
+    const { modelStatus } = m.run(callbacks);
     const seconds = m.getRunTime();
     const S = C.modelStatus;
 
@@ -96,7 +99,7 @@ export function runPenModel(
 
     // On a time limit HiGHS may or may not have found a feasible pen yet.
     const primalStatus = Number(m.info.get("primal_solution_status"));
-    const hasSolution = status === "optimal" || primalStatus === 2;
+    const hasSolution = status === "optimal" || primalStatus === C.solutionStatus.feasible;
     const dual = Number(m.info.get("mip_dual_bound"));
     return {
       status,

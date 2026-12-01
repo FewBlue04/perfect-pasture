@@ -56,7 +56,7 @@ export function startSolve(
         try {
           resolve(finishSolve(board, model, msg.outcome));
         } catch (e) {
-          reject(e as Error);
+          reject(e);
         }
       }
     };

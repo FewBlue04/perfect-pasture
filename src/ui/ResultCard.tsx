@@ -1,4 +1,5 @@
 import { Fragment } from "preact";
+import { countOf, signedPoints } from "../core/format";
 import { ITEM_BONUS, type Item } from "../core/scoring";
 import type { SolvedOutcome } from "../solver/pipeline";
 
@@ -7,8 +8,6 @@ const ITEM_NAMES: Record<Item, [string, string]> = {
   apple: ["golden apple", "golden apples"],
   bee: ["bee swarm", "bee swarms"],
 };
-
-const signed = (n: number) => (n < 0 ? `−${Math.abs(n)}` : `+${n}`);
 
 export function ResultCard({ outcome, maxWalls }: { outcome: SolvedOutcome; maxWalls: number }) {
   const { breakdown } = outcome.evaluation;
@@ -24,32 +23,26 @@ export function ResultCard({ outcome, maxWalls }: { outcome: SolvedOutcome; maxW
       </div>
       <p class="hint">
         {outcome.optimal
-          ? `Proven the best possible with ${maxWalls} wall${maxWalls === 1 ? "" : "s"}.`
+          ? `Proven the best possible with ${countOf(maxWalls, "wall")}.`
           : outcome.scoreUpperBound !== null
             ? `The time limit ran out. The best possible is at most ${outcome.scoreUpperBound}; raise the time limit to keep searching.`
             : "The time limit ran out; raise it to keep searching."}
       </p>
 
       <dl class="breakdown">
-        <dt>
-          {breakdown.tiles} pasture tile{breakdown.tiles === 1 ? "" : "s"}
-        </dt>
-        <dd>{signed(breakdown.tiles)}</dd>
+        <dt>{countOf(breakdown.tiles, "pasture tile")}</dt>
+        <dd>{signedPoints(breakdown.tiles)}</dd>
         {items.map((k) => (
           <Fragment key={k}>
-            <dt>
-              {breakdown.items[k]} {ITEM_NAMES[k][breakdown.items[k] === 1 ? 0 : 1]}
-            </dt>
-            <dd>{signed(breakdown.items[k] * ITEM_BONUS[k])}</dd>
+            <dt>{countOf(breakdown.items[k], ...ITEM_NAMES[k])}</dt>
+            <dd>{signedPoints(breakdown.items[k] * ITEM_BONUS[k])}</dd>
           </Fragment>
         ))}
         <dt class="total">Total</dt>
         <dd class="total">{breakdown.score}</dd>
       </dl>
 
-      <h2 class="card-label walls-label">
-        {outcome.walls.length} wall{outcome.walls.length === 1 ? "" : "s"} (column, row)
-      </h2>
+      <h2 class="card-label walls-label">{countOf(outcome.walls.length, "wall")} (column, row)</h2>
       {outcome.walls.length ? (
         <div class="wall-list">
           {outcome.walls.map((w) => (

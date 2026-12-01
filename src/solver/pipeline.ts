@@ -3,6 +3,7 @@
 
 import type { Board, Point } from "../core/board";
 import { evaluate, type Evaluation } from "../core/evaluate";
+import { countOf } from "../core/format";
 import { blockingIssues, validateBoard, type BoardIssue } from "../core/validate";
 import { buildPenModel, decodeWalls, scoreUpperBound, type PenModel } from "./model";
 import type { HighsOutcome } from "./runHighs";
@@ -41,7 +42,7 @@ export function finishSolve(board: Board, model: PenModel, outcome: HighsOutcome
   if (outcome.status === "infeasible") {
     return {
       kind: "impossible",
-      reason: `The horse can't be fenced in with ${model.maxWalls} wall${model.maxWalls === 1 ? "" : "s"}.`,
+      reason: `The horse can't be fenced in with ${countOf(model.maxWalls, "wall")}.`,
     };
   }
   if (outcome.status === "error") throw new Error(`HiGHS stopped with status ${outcome.code}`);

@@ -57,6 +57,9 @@ function hsv(r: number, g: number, b: number) {
   return { h: (h * 60 + 360) % 360, s: max ? c / max : 0, v: max / 255 };
 }
 
+/** Near-pure white: the horse sprite. Excluded from "vivid" so the horse doesn't look like a portal. */
+const isWhite = (r: number, g: number, b: number) => r >= 225 && g >= 225 && b >= 225;
+
 /** Measures the color mix of the tile whose top-left pixel is (px, py), size `cell` pixels. */
 export function measureCell(img: RgbaImage, px: number, py: number, cell: number): CellFeatures {
   const step = Math.max(1, Math.floor(cell / 48));
@@ -87,14 +90,15 @@ export function measureCell(img: RgbaImage, px: number, py: number, cell: number
       const b = img.data[i + 2];
       const { h, s, v } = hsv(r, g, b);
       n++;
-      if (r >= 225 && g >= 225 && b >= 225) white++;
+      const pureWhite = isWhite(r, g, b);
+      if (pureWhite) white++;
       else if (v <= 0.16) black++;
       if (h >= 180 && h <= 250 && s > 0.35 && v < 0.62) water++;
       if ((h >= 335 || h <= 15) && s > 0.5 && v >= 0.3 && v <= 0.72) darkRed++;
       if (h >= 35 && h <= 70 && s > 0.45 && v > 0.7) yellow++;
       if (h >= 170 && h <= 195 && s > 0.2 && s < 0.45 && v > 0.75) wing++;
       if (h >= 150 && h <= 200 && s > 0.1 && s < 0.32 && v >= 0.33 && v <= 0.66) cursorGrey++;
-      if (s > 0.25 && v > 0.55 && !(r >= 225 && g >= 225 && b >= 225)) {
+      if (s > 0.25 && v > 0.55 && !pureWhite) {
         vivid++;
         const a = (h * Math.PI) / 180;
         const w = s;
@@ -141,40 +145,72 @@ const clear = (value: number, threshold: number) => Math.max(0, Math.min(1, valu
 /** Confidence from a margin past a threshold, reaching 1 at `full`. */
 const ramp = (margin: number, full: number) => Math.max(0, Math.min(1, margin / full));
 
+// Decision thresholds, as fractions of the tile's sampled pixels unless noted. Each rule's confidence is
+// measured against the same threshold, so a tile just past it gets low confidence and is flagged for review.
+const CURSOR_MIN = 0.35;
+const WATER_MIN = 0.4;
+const BEE_WING_MIN = 0.02;
+const BEE_BLACK_MIN = 0.02;
+const PORTAL_VIVID_MIN = 0.12;
+/** Portal shape: vivid extent width/height in (min, max), height above min (fraction of the tile). */
+const PORTAL_ASPECT_MIN = 0.35;
+const PORTAL_ASPECT_MAX = 0.8;
+const PORTAL_HEIGHT_MIN = 0.5;
+/** Margin past the portal shape limits that counts as fully confident. */
+const PORTAL_SHAPE_MARGIN = 0.1;
+const APPLE_YELLOW_MIN = 0.15;
+const CHERRY_RED_MIN = 0.08;
+/** Grass confidence drops by this much per unit of vivid color, reaching 0 at 20% of the tile. */
+const GRASS_VIVID_PENALTY = 5;
+
+/** Decides a tile's kind from its measured features, with a 0–1 confidence. Rules are checked in order. */
 export function classifyCell(f: CellFeatures): CellReading {
   // The wall preview hides the tile under it; the game only shows it over grass.
-  if (f.cursorGrey > 0.35) return { kind: "grass", features: f, confidence: clear(f.cursorGrey, 0.35) };
+  if (f.cursorGrey > CURSOR_MIN) {
+    return { kind: "grass", features: f, confidence: clear(f.cursorGrey, CURSOR_MIN) };
+  }
 
-  if (f.water > 0.4) return { kind: "water", features: f, confidence: clear(f.water, 0.4) };
+  if (f.water > WATER_MIN) return { kind: "water", features: f, confidence: clear(f.water, WATER_MIN) };
 
   // Bees: black stripes and cyan wings, which nothing else has.
-  if (f.wing > 0.02 && f.black > 0.02) {
-    return { kind: "bee", features: f, confidence: Math.min(clear(f.wing, 0.02), clear(f.black, 0.02)) };
+  if (f.wing > BEE_WING_MIN && f.black > BEE_BLACK_MIN) {
+    return {
+      kind: "bee",
+      features: f,
+      confidence: Math.min(clear(f.wing, BEE_WING_MIN), clear(f.black, BEE_BLACK_MIN)),
+    };
   }
 
   // Portals: a tall oval of one vivid color.
-  if (f.vivid > 0.12 && f.vividAspect > 0.35 && f.vividAspect < 0.8 && f.vividHeight > 0.5) {
+  if (
+    f.vivid > PORTAL_VIVID_MIN &&
+    f.vividAspect > PORTAL_ASPECT_MIN &&
+    f.vividAspect < PORTAL_ASPECT_MAX &&
+    f.vividHeight > PORTAL_HEIGHT_MIN
+  ) {
     return {
       kind: "portal",
       features: f,
       hue: f.vividHue,
       // Real portals measure vivid ≈ 0.48, aspect ≈ 0.65, height ≈ 0.68 of the tile.
       confidence: Math.min(
-        clear(f.vivid, 0.12),
-        ramp(0.8 - f.vividAspect, 0.1),
-        ramp(f.vividHeight - 0.5, 0.1),
+        clear(f.vivid, PORTAL_VIVID_MIN),
+        ramp(PORTAL_ASPECT_MAX - f.vividAspect, PORTAL_SHAPE_MARGIN),
+        ramp(f.vividHeight - PORTAL_HEIGHT_MIN, PORTAL_SHAPE_MARGIN),
       ),
     };
   }
 
-  // Golden apple: round and gold.
-  if (f.yellow > 0.15 && f.vividAspect >= 0.8) {
-    return { kind: "apple", features: f, confidence: clear(f.yellow, 0.15) };
+  // Golden apple: gold, and round (not tall like a yellow portal).
+  if (f.yellow > APPLE_YELLOW_MIN && f.vividAspect >= PORTAL_ASPECT_MAX) {
+    return { kind: "apple", features: f, confidence: clear(f.yellow, APPLE_YELLOW_MIN) };
   }
 
-  // Cherries: dark red, wider than tall.
-  if (f.darkRed > 0.08) return { kind: "cherry", features: f, confidence: clear(f.darkRed, 0.08) };
+  // Cherries: enough dark red. Red portals were already taken by the shape rule above.
+  if (f.darkRed > CHERRY_RED_MIN) {
+    return { kind: "cherry", features: f, confidence: clear(f.darkRed, CHERRY_RED_MIN) };
+  }
 
   // Grass. Confidence drops if the tile has a lot of unexplained color.
-  return { kind: "grass", features: f, confidence: Math.max(0, 1 - f.vivid * 5) };
+  return { kind: "grass", features: f, confidence: Math.max(0, 1 - f.vivid * GRASS_VIVID_PENALTY) };
 }

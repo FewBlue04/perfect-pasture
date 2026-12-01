@@ -1,5 +1,7 @@
+import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { portalGroups, type Board } from "../core/board";
+import { countOf } from "../core/format";
 import { blockingIssues, type BoardIssue } from "../core/validate";
 import { SolveCancelled, startSolve, type SolveProgress } from "../solver/client";
 import type { SolvedOutcome } from "../solver/pipeline";
@@ -10,6 +12,20 @@ interface Props {
   uncertainCount: number;
   onSolved: (outcome: SolvedOutcome, maxWalls: number) => void;
 }
+
+/** Largest wall count the input accepts. */
+const MAX_WALLS = 200;
+/** Solver time limit in seconds: default and allowed range. */
+const DEFAULT_TIME_LIMIT = 10;
+const MIN_TIME_LIMIT = 1;
+const MAX_TIME_LIMIT = 120;
+/** localStorage keys: the last wall count and time limit are remembered between visits. */
+const WALLS_KEY = "pp.walls";
+const TIME_LIMIT_KEY = "pp.seconds";
+
+/** The time limit to use for whatever is typed in the field (blank or invalid → the default). */
+const clampTimeLimit = (value: string) =>
+  Math.max(MIN_TIME_LIMIT, Math.min(MAX_TIME_LIMIT, Number(value) || DEFAULT_TIME_LIMIT));
 
 const load = (key: string, fallback: string) => {
   try {
@@ -27,8 +43,8 @@ const save = (key: string, value: string) => {
 };
 
 export function SolveCard({ board, issues, uncertainCount, onSolved }: Props) {
-  const [walls, setWalls] = useState(() => load("pp.walls", ""));
-  const [seconds, setSeconds] = useState(() => load("pp.seconds", "10"));
+  const [walls, setWalls] = useState(() => load(WALLS_KEY, ""));
+  const [seconds, setSeconds] = useState(() => load(TIME_LIMIT_KEY, String(DEFAULT_TIME_LIMIT)));
   const [editingTime, setEditingTime] = useState(false);
   const [progress, setProgress] = useState<SolveProgress | null>(null);
   const [solving, setSolving] = useState(false);
@@ -39,14 +55,15 @@ export function SolveCard({ board, issues, uncertainCount, onSolved }: Props) {
   useEffect(() => setMessage(null), [board]);
 
   const wallCount = Number(walls);
-  const wallsValid = walls.trim() !== "" && Number.isInteger(wallCount) && wallCount >= 0 && wallCount <= 200;
+  const wallsValid =
+    walls.trim() !== "" && Number.isInteger(wallCount) && wallCount >= 0 && wallCount <= MAX_WALLS;
   const blocking = blockingIssues(issues);
   const pairs = [...portalGroups(board).values()].filter((g) => g.length === 2).length;
   const canSolve = wallsValid && blocking.length === 0 && !solving;
 
   async function solve() {
     if (!canSolve) return;
-    const limit = Math.max(1, Math.min(120, Number(seconds) || 10));
+    const limit = clampTimeLimit(seconds);
     setMessage(null);
     setProgress(null);
     setSolving(true);
@@ -77,17 +94,11 @@ export function SolveCard({ board, issues, uncertainCount, onSolved }: Props) {
       <h2 class="title">{blocking.length ? "Before you solve" : "Ready to solve"}</h2>
       <ul class="checklist">
         {board.horse && <Check ok>Horse found</Check>}
-        {pairs > 0 && (
-          <Check ok>
-            {pairs} portal pair{pairs === 1 ? "" : "s"} matched
-          </Check>
-        )}
+        {pairs > 0 && <Check ok>{countOf(pairs, "portal pair")} matched</Check>}
         {uncertainCount === 0 ? (
           <Check ok>No tiles flagged for review</Check>
         ) : (
-          <Check tone="warning">
-            {uncertainCount} tile{uncertainCount === 1 ? "" : "s"} flagged for review
-          </Check>
+          <Check tone="warning">{countOf(uncertainCount, "tile")} flagged for review</Check>
         )}
         {blocking.map((i) => (
           <Check tone="error" key={i.code + i.message}>
@@ -104,14 +115,14 @@ export function SolveCard({ board, issues, uncertainCount, onSolved }: Props) {
         class="walls-input"
         type="number"
         min="0"
-        max="200"
+        max={MAX_WALLS}
         inputMode="numeric"
         placeholder="e.g. 13"
         value={walls}
         onInput={(e) => {
           const v = (e.target as HTMLInputElement).value;
           setWalls(v);
-          save("pp.walls", v);
+          save(WALLS_KEY, v);
         }}
         onKeyDown={(e) => {
           if (e.key === "Enter") solve();
@@ -148,13 +159,13 @@ export function SolveCard({ board, issues, uncertainCount, onSolved }: Props) {
             Time limit
             <input
               type="number"
-              min="1"
-              max="120"
+              min={MIN_TIME_LIMIT}
+              max={MAX_TIME_LIMIT}
               value={seconds}
               onInput={(e) => {
                 const v = (e.target as HTMLInputElement).value;
                 setSeconds(v);
-                save("pp.seconds", v);
+                save(TIME_LIMIT_KEY, v);
               }}
               onBlur={() => setEditingTime(false)}
             />
@@ -162,7 +173,7 @@ export function SolveCard({ board, issues, uncertainCount, onSolved }: Props) {
           </label>
         ) : (
           <>
-            Time limit {Math.max(1, Math.min(120, Number(seconds) || 10))} s ·{" "}
+            Time limit {clampTimeLimit(seconds)} s ·{" "}
             <button class="link-button" onClick={() => setEditingTime(true)}>
               change
             </button>
@@ -180,7 +191,7 @@ function Check({
 }: {
   ok?: boolean;
   tone?: "warning" | "error";
-  children: preact.ComponentChildren;
+  children: ComponentChildren;
 }) {
   const t = ok ? "ok" : (tone ?? "ok");
   return (
