@@ -18,6 +18,7 @@
       "wallableTiles": 257,
       "wallPlacements": "2657172904459759562178",
       "wallPlacementsLog10": 21.4,
+      "bruteForceYearsAtOneBillionPerSecond": 84200.7,
       "model": {
         "variables": 992,
         "constraints": 2055,
@@ -49,6 +50,7 @@
       "wallableTiles": 192,
       "wallPlacements": "88638508819750330868134877",
       "wallPlacementsLog10": 25.9,
+      "bruteForceYearsAtOneBillionPerSecond": 2808784851.2,
       "model": {
         "variables": 985,
         "constraints": 2231,
@@ -80,6 +82,7 @@
       "wallableTiles": 131,
       "wallPlacements": "1847975783864",
       "wallPlacementsLog10": 12.3,
+      "bruteForceYearsAtOneBillionPerSecond": 0,
       "model": {
         "variables": 458,
         "constraints": 902,
@@ -111,6 +114,7 @@
       "wallableTiles": 109,
       "wallPlacements": "47309489874692",
       "wallPlacementsLog10": 13.7,
+      "bruteForceYearsAtOneBillionPerSecond": 0,
       "model": {
         "variables": 444,
         "constraints": 927,
@@ -142,6 +146,7 @@
       "wallableTiles": 141,
       "wallPlacements": "87681228554278639",
       "wallPlacementsLog10": 16.9,
+      "bruteForceYearsAtOneBillionPerSecond": 2.8,
       "model": {
         "variables": 534,
         "constraints": 1102,
@@ -173,6 +178,7 @@
       "wallableTiles": 45,
       "wallPlacements": "9531040",
       "wallPlacementsLog10": 7,
+      "bruteForceYearsAtOneBillionPerSecond": 0,
       "model": {
         "variables": 293,
         "constraints": 662,
@@ -204,6 +210,7 @@
       "wallableTiles": 136,
       "wallPlacements": "539822858314376048",
       "wallPlacementsLog10": 17.7,
+      "bruteForceYearsAtOneBillionPerSecond": 17.1,
       "model": {
         "variables": 599,
         "constraints": 1302,
@@ -235,6 +242,7 @@
       "wallableTiles": 174,
       "wallPlacements": "14770653041032837435",
       "wallPlacementsLog10": 19.2,
+      "bruteForceYearsAtOneBillionPerSecond": 468.1,
       "model": {
         "variables": 742,
         "constraints": 1565,
@@ -266,6 +274,7 @@
       "wallableTiles": 65,
       "wallPlacements": "216815702962",
       "wallPlacementsLog10": 11.3,
+      "bruteForceYearsAtOneBillionPerSecond": 0,
       "model": {
         "variables": 263,
         "constraints": 528,
@@ -297,6 +306,7 @@
       "wallableTiles": 177,
       "wallPlacements": "24453254096602411289309",
       "wallPlacementsLog10": 22.4,
+      "bruteForceYearsAtOneBillionPerSecond": 774876.9,
       "model": {
         "variables": 736,
         "constraints": 1558,
@@ -328,6 +338,7 @@
       "wallableTiles": 476,
       "wallPlacements": "298930115523813401361892972",
       "wallPlacementsLog10": 26.5,
+      "bruteForceYearsAtOneBillionPerSecond": 9472523751,
       "model": {
         "variables": 2432,
         "constraints": 5421,
@@ -359,6 +370,7 @@
       "wallableTiles": 360,
       "wallPlacements": "5681681339433444849051524",
       "wallPlacementsLog10": 24.8,
+      "bruteForceYearsAtOneBillionPerSecond": 180041617.2,
       "model": {
         "variables": 1529,
         "constraints": 3190,

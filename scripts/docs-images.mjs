@@ -278,6 +278,7 @@ for (const m of manifest.maps) {
     wallableTiles: wallable,
     wallPlacements: count.toString(),
     wallPlacementsLog10: round(log10Big(count), 1),
+    bruteForceYearsAtOneBillionPerSecond: round(Number(count) / 1e9 / (365.25 * 24 * 3600), 1),
     model: modelStats(model),
     solverScore: solved.evaluation.breakdown.score,
     wallsUsed: solved.walls.length,
