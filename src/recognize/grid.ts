@@ -121,7 +121,9 @@ export function findGrid(img: RgbaImage): GridFit {
   const scores = candidates.map((c) => c.score).sort((a, b) => a - b);
   const noise = scores[Math.floor(scores.length / 2)];
   const top = scores[scores.length - 1];
-  // Measured on all fixtures (incl. half-size and heavy JPEG): wrong grids stay below ~1.7× noise.
+  // Measured on the 12 real puzzles at full, 75% and 50% size: the true grid scores at least 8.3× noise,
+  // and grids finer than it at most 2.94× noise, never above 58% of this threshold. Coarser grids can score
+  // as high as the true one, which the finest-first pick handles (docs/data/numbers.json, gridCases).
   const threshold = Math.max(2.5 * noise, 0.25 * top);
   return candidates.filter((c) => c.score >= threshold).sort((a, b) => b.cols - a.cols)[0];
 }
