@@ -32,19 +32,28 @@ place on grass tiles, and your goal is to fence in the largest, most valuable pa
 
 **Reading the screenshot.** The recognizer finds the tile grid from the regular spacing of the grid lines,
 then classifies each tile as grass, water, horse, cherry, or portal by color, and pairs portals by color.
+It doesn't recognize golden apples or bees yet, and works best on screenshots cropped to the board; a new
+recognizer is on the roadmap.
 
-**Finding the best pen.** The puzzle is solved exactly as a mixed-integer linear program (MILP), running in
-a Web Worker so the page stays responsive. For every tile there are two yes/no decisions, _is it in the
-pen?_ and _is it a wall?_, and the constraints say:
+**Finding the best pen.** The puzzle is solved exactly as a mixed-integer linear program (MILP) with
+[HiGHS](https://highs.dev), compiled to WebAssembly and running in a Web Worker so the page stays
+responsive. For every tile there are two yes/no decisions, _is it in the pen?_ and _is it a wall?_, and the
+constraints say:
 
 - the horse's tile is in the pen, and no edge tile is;
-- if a tile is in the pen, each neighbor (including its portal partner) is either in the pen or a wall;
+- walls go only on empty grass, never on water, items, portals, or the horse;
+- if a tile is in the pen, every move from it (including a portal jump) leads into the pen or into a wall;
 - the pen is one connected region reachable from the horse, enforced with a network-flow constraint, so
   the solver can't count a sealed-off pocket the horse can't actually reach;
 - at most _k_ walls are used.
 
-The solver maximizes the pen's score subject to those rules, then the result is double-checked with a
-plain flood fill from the horse.
+The solver maximizes the pen's score (1 per tile, +3 per cherry, +10 per golden apple, −5 per bee), with a
+tiny penalty per wall so it never places walls that don't matter. It stops once the best score is
+**proven**; if the time limit runs out first, it says how far from optimal the answer could be. Every
+answer is double-checked by playing the walls out with a plain flood fill from the horse.
+
+The solver is tested against brute force: on hundreds of random small boards with water, items, and
+portals, it must find exactly the best score that trying every possible wall placement finds.
 
 ## Development
 
@@ -53,7 +62,7 @@ Requires Node.js 22+.
 ```bash
 npm install
 npm run dev        # local dev server
-npm test           # Vitest: recognizer fixtures
+npm test           # Vitest: core rules, solver vs brute force, recognizer fixtures
 npm run build      # typecheck + production build into dist/
 npm run lint       # ESLint
 ```
@@ -63,8 +72,6 @@ Every push to `main` is tested and deployed to GitHub Pages.
 
 ## Roadmap
 
-- **Full scoring:** golden apples and bees, and any number of color-matched portal pairs.
-- **Faster, MIT-licensed solver:** replace GLPK with HiGHS.
 - **Map editor:** fix any tile by hand before solving, or build a board from scratch.
 - **New recognizer:** works on full phone and desktop screenshots, tells all tile types and portal colors
   apart, and flags any tile it isn't sure about.
@@ -88,6 +95,13 @@ Changes so far in Perfect Pasture:
 - Added continuous integration (typecheck, lint, format, tests, build) and automatic deployment to
   GitHub Pages.
 - Removed the duplicate Python implementation so there is a single source of truth.
+- Rebuilt the solver on HiGHS (MIT, replacing GPL-licensed GLPK). It now scores golden apples and bees,
+  allows walls only on grass so a bee can't be dodged, supports any number of color-matched portal pairs,
+  proves optimality on large boards (a 29×29 board in about a second) without the old cropped approximation, and reports an honest
+  optimality bound when time runs out.
+- Added a shared board model with plain-language validation (missing horse, unpaired portals, a horse on
+  the edge) and a solver test suite cross-checked against brute force.
+- Fixed a hidden 70% cut to the time budget and added a working Cancel button.
 
 Perfect Pasture is an unofficial fan project and is not affiliated with enclose.horse. All credit for
 the game goes to its creator.

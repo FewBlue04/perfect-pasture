@@ -2,7 +2,10 @@
 // Phase 2 (editor) and Phase 4 (UI redesign) replace it with Preact components.
 import { detectGridDimensions, parseImageToGrid } from "../legacy/recognizer";
 import { renderPreview, renderResults } from "../legacy/render";
-import { solveEnclosure } from "../solver/solve";
+import { boardToText } from "../core/board";
+import { formatBreakdown } from "../core/evaluate";
+import { legacyToBoard } from "../legacy/toBoard";
+import { SolveCancelled, startSolve } from "../solver/client";
 
 export function mountLegacyController() {
 // ============ STATE ============
@@ -55,7 +58,7 @@ uploadZone.addEventListener("drop", (e) => {
 fileInput.addEventListener("change", (e) => {
   if (e.target.files.length) handleFile(e.target.files[0]);
 });
-analyzeBtn.addEventListener("click", analyze);
+analyzeBtn.addEventListener("click", () => (cancelSolve ? cancelSolve() : analyze()));
 
 document.getElementById("debugToggle").addEventListener("click", () => {
   const info = document.getElementById("debugInfo");
@@ -113,6 +116,8 @@ function handleFile(file) {
   solution = null;
   if (typeof cancelSolve === "function") cancelSolve();
   cancelSolve = null;
+  solveCounter++; // any in-flight solve is now stale and won't touch the UI
+  analyzeBtn.textContent = ANALYZE_LABEL;
 
   // Update thumbnail immediately (avoid blocking on FileReader base64 conversion).
   // Revoke any previous object URL to avoid leaking blobs.
@@ -223,139 +228,134 @@ function handleFile(file) {
 }
 
 // ============ ANALYSIS ============
-function analyze() {
-  if (!imageLoaded) return;
+const ANALYZE_LABEL = "🔍 Analyze & Optimize";
+let solveCounter = 0;
 
-  // Prevent repeated clicks from spawning multiple concurrent solves.
-  analyzeBtn.disabled = true;
+function setSolving(solving) {
+  analyzeBtn.textContent = solving ? "✕ Cancel" : ANALYZE_LABEL;
+  analyzeBtn.disabled = false;
+}
 
-  setLoadingText("Calculating optimal enclosure...");
+function renderPreviewNow() {
+  renderPreview({
+    gridData,
+    maxWalls: parseInt(wallCountInput.value, 10),
+    gridCanvas,
+    areaValueEl: areaValue,
+    wallsUsedEl: wallsUsed,
+    wallsLeftEl: wallsLeft,
+    efficiencyEl: efficiency,
+    wallListEl: wallList,
+  });
+}
+
+function toRenderSolution(outcome) {
+  const enclosed = new Set();
+  for (const i of outcome.evaluation.reachable) enclosed.add(`${i % gridData.width},${Math.floor(i / gridData.width)}`);
+  return {
+    walls: outcome.walls,
+    area: outcome.evaluation.breakdown.tiles,
+    score: outcome.evaluation.breakdown.score,
+    enclosed,
+  };
+}
+
+async function analyze() {
+  if (!imageLoaded || !gridData) return;
+
+  const wallCount = parseInt(wallCountInput.value, 10);
+  if (!Number.isInteger(wallCount) || wallCount < 0) {
+    showStatus("Enter how many walls the puzzle allows.", "error");
+    return;
+  }
+  const budgetSecRaw = parseFloat(timeBudgetSecInput?.value ?? "10");
+  const timeLimitSec = Number.isFinite(budgetSecRaw) ? Math.max(1, Math.min(120, budgetSecRaw)) : 10;
+
+  const board = legacyToBoard(gridData);
+  const myGrid = gridData;
+  const mySolve = ++solveCounter;
+  const isCurrent = () => mySolve === solveCounter && gridData === myGrid;
+
+  document.getElementById("debugInfo").textContent = `Board ${board.width}×${board.height}\n${boardToText(board).join("\n")}`;
+
+  setLoadingText("Searching for the best pen…");
   loading.classList.add("active");
   placeholder.style.display = "none";
-  // Use flex layout so the canvas can grow to fill available space (desktop + mobile).
   resultsContent.style.display = "flex";
+  showStatus(`Solving (up to ${timeLimitSec}s)…`, "success");
 
-  setTimeout(async () => {
-    try {
-      // Grid data is parsed+validated on upload. If missing, do it now.
-      if (!gridData) {
-        if (!detectedGrid) {
-          detectedGrid = detectGridDimensions(preview, detectionCanvas);
-          detectedDims.textContent = `${detectedGrid.cols} × ${detectedGrid.rows}`;
-          autoDetectInfo.style.display = "block";
-        }
-        gridData = parseImageToGrid(
-          preview,
-          detectionCanvas,
-          detectedGrid.cols,
-          detectedGrid.rows
-        );
-        const validation = validateParsedGrid(gridData);
-        if (!validation.ok) throw new Error(validation.reason);
-        parseSummary.textContent = validation.summary;
-      }
+  const handle = startSolve(board, wallCount, {
+    timeLimitSec,
+    onProgress: ({ bestScore, upperBound, seconds }) => {
+      if (!isCurrent()) return;
+      const best = bestScore === undefined ? "no pen yet" : `best score ${bestScore} so far`;
+      const bound = upperBound === undefined ? "" : `, at most ${upperBound} possible`;
+      setLoadingText(`Searching… ${best}${bound} (${seconds.toFixed(1)}s)`);
+    },
+  });
+  cancelSolve = handle.cancel;
+  setSolving(true);
 
-      const debugText = `Detected: ${gridData.debug.waterCount} water, ${gridData.debug.grassCount} grass, horse at ${
-        gridData.horsePos ? `(${gridData.horsePos.x}, ${gridData.horsePos.y})` : "NOT FOUND"
-      } | grid ${gridData.width}×${gridData.height} | cherries ${gridData.debug.cherryCount ?? 0} | horse method ${
-        gridData.debug.horseMethod
-      }`;
-      document.getElementById("debugInfo").textContent = debugText;
+  try {
+    const outcome = await handle.promise;
+    if (!isCurrent()) return;
+    loading.classList.remove("active");
 
-      const wallCount = parseInt(wallCountInput.value, 10);
-      const budgetSecRaw = parseFloat(timeBudgetSecInput?.value ?? "10");
-      const budgetSec = Number.isFinite(budgetSecRaw) ? Math.max(1, Math.min(120, budgetSecRaw)) : 10;
-      const scaledBudgetSec = Math.round(budgetSec * 0.3);
-      const timeBudgetMs = Math.round(scaledBudgetSec * 1000);
+    if (outcome.kind === "invalid") {
+      renderPreviewNow();
+      showStatus(`Can't solve this board yet: ${outcome.issues.map((i) => i.message).join(" ")}`, "error");
+      return;
+    }
+    if (outcome.kind === "impossible" || outcome.kind === "no-solution") {
+      renderPreviewNow();
+      showStatus(outcome.reason, "warning");
+      return;
+    }
 
-      // Cancel any in-flight solve
-      if (typeof cancelSolve === "function") cancelSolve();
-      cancelSolve = null;
+    solution = toRenderSolution(outcome);
+    renderResults({
+      gridData,
+      solution,
+      maxWalls: wallCount,
+      gridCanvas,
+      areaValueEl: areaValue,
+      wallsUsedEl: wallsUsed,
+      wallsLeftEl: wallsLeft,
+      efficiencyEl: efficiency,
+      wallListEl: wallList,
+    });
 
-      showStatus(`Solving (MILP, up to ${budgetSec}s)…`, "success");
-
-      // Prefer async MILP (worker) to avoid UI freezes; solver.js handles fallback.
-      const solvePromise = solveEnclosure(gridData, wallCount, { timeBudgetMs });
-      solution = await solvePromise;
-
-      renderResults({
-        gridData,
-        solution,
-        maxWalls: wallCount,
-        gridCanvas,
-        areaValueEl: areaValue,
-        wallsUsedEl: wallsUsed,
-        wallsLeftEl: wallsLeft,
-        efficiencyEl: efficiency,
-        wallListEl: wallList,
-      });
-
-      loading.classList.remove("active");
-      analyzeBtn.disabled = false;
-      if (solution?.debug?.solver === "milp_worker") {
-        const usedMs = solution.debug.ms ?? null;
-        const isOptimal = solution.debug.isOptimal;
-        const budgetMs = solution.debug.timeBudgetMs ?? timeBudgetMs;
-        const budgetUsed = usedMs != null && budgetMs != null ? usedMs >= Math.max(0, budgetMs - 50) : false;
-        const cropRetry = solution?.debug?.cropRetry;
-        const usedCrop = !!cropRetry?.used;
-
-        if (usedCrop) {
-          const b = cropRetry?.bounds;
-          const boundsText = b ? ` (view x:${b.x0}..${b.x1 - 1}, y:${b.y0}..${b.y1 - 1})` : "";
-          const exhaustedText =
-            cropRetry?.exhausted === true
-              ? ` Time budget was exhausted again; returned best found.`
-              : ` Cropped retry finished within budget.`;
-          showStatus(
-            `Solved with cropped retry around the horse${boundsText}.${exhaustedText} Solution may be suboptimal for the full map.`,
-            "warning"
-          );
-        } else if (isOptimal === false || (isOptimal !== true && budgetUsed)) {
-          showStatus(
-            `Time budget exhausted (${Math.round(budgetMs / 1000)}s). Returned best found: score ${solution.score} (area ${solution.area}, ${solution.walls.length} walls). Increase time budget and re-run to improve / prove optimality.`,
-            "warning"
-          );
-        } else {
-          showStatus(
-            `MILP solved in ${usedMs ?? "?"}ms: score ${solution.score} (area ${solution.area}, ${solution.walls.length} walls)`,
-            "success"
-          );
-        }
-      } else {
-        showStatus(`Found enclosure of ${solution.area} tiles using ${solution.walls.length} walls`, "success");
-      }
-    } catch (err) {
-      loading.classList.remove("active");
-      analyzeBtn.disabled = false;
-      // Keep the minimap visible (preview) even if optimization fails.
-      if (gridData) {
-        placeholder.style.display = "none";
-        resultsContent.style.display = "flex";
-        renderPreview({
-          gridData,
-          maxWalls: parseInt(wallCountInput.value, 10),
-          gridCanvas,
-          areaValueEl: areaValue,
-          wallsUsedEl: wallsUsed,
-          wallsLeftEl: wallsLeft,
-          efficiencyEl: efficiency,
-          wallListEl: wallList,
-        });
-      } else {
-        resultsContent.style.display = "none";
-        placeholder.style.display = "flex";
-      }
-      const msg = String(err?.message || err);
-      if (msg.includes("timed out")) {
-        showStatus(`Error: ${msg}. Try increasing the time budget and re-run.`, "warning");
-      } else {
-        showStatus(`Error: ${msg}`, "error");
-      }
+    const { breakdown } = outcome.evaluation;
+    const walls = `${outcome.walls.length} wall${outcome.walls.length === 1 ? "" : "s"}`;
+    if (outcome.optimal) {
+      showStatus(
+        `Optimal ✓ Score ${breakdown.score} with ${walls}: ${formatBreakdown(breakdown)}. Proved in ${outcome.seconds.toFixed(1)}s.`,
+        "success",
+      );
+    } else {
+      const ceiling = outcome.scoreUpperBound === null ? "" : ` The best possible is at most ${outcome.scoreUpperBound}.`;
+      showStatus(
+        `Best found in ${timeLimitSec}s: score ${breakdown.score} with ${walls} (${formatBreakdown(breakdown)}).${ceiling} Raise the time budget to keep searching.`,
+        "warning",
+      );
+    }
+  } catch (err) {
+    if (!isCurrent()) return;
+    loading.classList.remove("active");
+    renderPreviewNow();
+    if (err instanceof SolveCancelled) {
+      showStatus("Solve cancelled.", "warning");
+    } else {
+      showStatus(`Error: ${String(err?.message || err)}`, "error");
       // eslint-disable-next-line no-console
       console.error(err);
     }
-  }, 50);
+  } finally {
+    if (mySolve === solveCounter) {
+      cancelSolve = null;
+      setSolving(false);
+    }
+  }
 }
 
 // Keep the map fitting the viewport while resizing.
@@ -408,7 +408,6 @@ function validateParsedGrid(parsed) {
 
   // Sanity checks: extremely unlikely to be correct if these fail.
   if (total < 25) return { ok: false, reason: "grid too small", summary: "" };
-  if (water === 0) return { ok: false, reason: "no water detected (bad grid parse)", summary: "" };
   if (water >= total - 1) return { ok: false, reason: "almost all water (bad grid parse)", summary: "" };
 
   // Horse detection: brightest_square is the only method now (always reliable)

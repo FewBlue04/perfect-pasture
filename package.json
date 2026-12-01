@@ -17,6 +17,7 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
+    "highs": "^1.16.0",
     "preact": "^11.2.0"
   },
   "devDependencies": {

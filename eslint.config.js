@@ -10,8 +10,8 @@ export default tseslint.config(
     languageOptions: { globals: { ...globals.browser, ...globals.worker, ...globals.node } },
   },
   {
-    // Legacy code ported from the original project; replaced in Phases 1–4. New code gets the full rules.
-    files: ["src/legacy/**", "src/solver/**", "src/app/legacyController.js"],
+    // Legacy code ported from the original project; replaced in Phases 2–4. New code gets the full rules.
+    files: ["src/legacy/recognizer.js", "src/legacy/render.js", "src/app/legacyController.js"],
     linterOptions: { reportUnusedDisableDirectives: "off" },
     rules: {
       "@typescript-eslint/no-unused-vars": "off",

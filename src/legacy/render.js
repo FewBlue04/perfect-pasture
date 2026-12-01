@@ -1,5 +1,4 @@
 // Legacy canvas renderer, ported from the original project. Phase 4 replaces it.
-import { SCORING } from "../core/constants";
 
   export function renderPreview({
     gridData,
@@ -165,16 +164,8 @@ import { SCORING } from "../core/constants";
   wallsUsedEl.textContent = String(walls.length);
   wallsLeftEl.textContent = String(maxWalls - walls.length);
 
-  const cherryBonus = SCORING.CHERRY_BONUS;
-  let cherriesInPen = 0;
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      if (grid[y][x] !== "cherry") continue;
-      if (enclosed.has(`${x},${y}`)) cherriesInPen++;
-    }
-  }
-  const score = area + cherryBonus * cherriesInPen;
-  efficiencyEl.textContent = String(score);
+  // Score (tiles + item bonuses) as computed and verified by the solver pipeline.
+  efficiencyEl.textContent = String(solution.score);
 
   // Draw
   const canvas = gridCanvas;

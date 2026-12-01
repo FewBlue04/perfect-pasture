@@ -45,7 +45,8 @@ export function App() {
                 <label htmlFor="timeBudgetSec">Time Budget (seconds)</label>
                 <input type="number" id="timeBudgetSec" value="10" min="1" max="120" step="1" />
                 <div class="help-text">
-                  If the solver hits the budget, results may be suboptimal. Increase and re-run.
+                  The solver stops as soon as it proves the best pen. If time runs out first, you get the best
+                  pen found so far and how far from optimal it could be.
                 </div>
               </div>
 
@@ -72,7 +73,7 @@ export function App() {
                   <Stat id="areaValue" label="Enclosed Area" />
                   <Stat id="wallsUsed" label="Walls Used" />
                   <Stat id="wallsLeft" label="Walls Left" />
-                  <Stat id="efficiency" label="Score (+3/cherry)" />
+                  <Stat id="efficiency" label="Score" />
                 </div>
 
                 <div class="canvas-container">
