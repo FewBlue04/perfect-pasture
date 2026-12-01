@@ -13,6 +13,11 @@ Perfect Pasture is an unofficial fan project for the [enclose.horse](https://enc
 is not affiliated with or endorsed by enclose.horse. All credit for the game goes to its creator. The
 pixel-art sprites in this app are original, not taken from the game.
 
+The test fixtures (`tests/fixtures/`) and two images in the screenshot-reader documentation
+(`docs/recognizer/images/screenshot-to-board.png` and `tile-gallery.png`) contain screenshots of
+enclose.horse puzzles. They are used only to test and explain the screenshot reader; the game's artwork
+in them belongs to its creator.
+
 ## Third-party components
 
 | Component                                                                      | Where                    | License                   |

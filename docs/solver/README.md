@@ -57,7 +57,7 @@ tiles it _can_ reach score as much as possible.
 The obvious approach is to try every placement and keep the best. The trouble is how many placements
 there are. Day 317 has 136 grass tiles the horse can reach and allows 13 walls, which gives about
 10<sup>17.7</sup> ways to place them. At a billion placements a second, checking them all would take
-about 16 years. The largest real puzzle in the tests, Weekly 19, allows about 10<sup>26.5</sup>.
+about 17 years. The largest real puzzle in the tests, Weekly 19, allows about 10<sup>26.5</sup>.
 
 ![Number of wall placements for each of the 12 real puzzles, from 10^7 to 10^26.5](images/search-space.svg)
 
