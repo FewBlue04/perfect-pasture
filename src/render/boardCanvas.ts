@@ -12,8 +12,7 @@ export interface ScreenshotOverlay {
   /** Pixel position of tile (0, 0)'s top-left corner in the screenshot, and tile size in screenshot pixels. */
   x0: number;
   y0: number;
-  cellW: number;
-  cellH: number;
+  cell: number;
   /** Board tile (x, y) shows screenshot tile (x − colOffset, y − rowOffset); changes when rows/cols are added. */
   colOffset: number;
   rowOffset: number;
@@ -167,8 +166,7 @@ function drawOverlay(
   w: number,
   h: number,
 ) {
-  const scaleX = cell / o.cellW;
-  const scaleY = cell / o.cellH;
+  const scale = cell / o.cell;
   const img = o.image as HTMLImageElement;
   const iw = img.naturalWidth || (img as unknown as { width: number }).width;
   const ih = img.naturalHeight || (img as unknown as { height: number }).height;
@@ -180,10 +178,10 @@ function drawOverlay(
   ctx.globalAlpha = o.opacity;
   ctx.drawImage(
     o.image,
-    o.colOffset * cell - o.x0 * scaleX,
-    o.rowOffset * cell - o.y0 * scaleY,
-    iw * scaleX,
-    ih * scaleY,
+    o.colOffset * cell - o.x0 * scale,
+    o.rowOffset * cell - o.y0 * scale,
+    iw * scale,
+    ih * scale,
   );
   ctx.restore();
 }

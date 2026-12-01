@@ -30,15 +30,7 @@ export interface EditorProps {
   onDismissUncertain: () => void;
 }
 
-const TOOL_LABELS: Record<Tool, { label: string; points?: string }> = {
-  grass: { label: "Grass" },
-  water: { label: "Water" },
-  horse: { label: "Horse" },
-  cherry: { label: "Cherry", points: "+3" },
-  apple: { label: "Golden apple", points: "+10" },
-  bee: { label: "Bees", points: "−5" },
-  portal: { label: "Portal" },
-};
+const TOOL_POINTS: Partial<Record<Tool, string>> = { cherry: "+3", apple: "+10", bee: "−5" };
 
 /** The tool palette and the board card. Rendered as two siblings in the workspace grid. */
 export function Editor({
@@ -195,18 +187,17 @@ export function Editor({
       <aside class="card toolbox" aria-label="Tile tools">
         <h2 class="card-label">Paint tiles</h2>
         <div class="tool-list" role="toolbar" aria-orientation="vertical">
-          {TOOLS.map(({ tool: t, key }) => (
+          {TOOLS.map(({ tool: t, label, key }) => (
             <button
               key={t}
               class={`tool ${tool === t ? "active" : ""}`}
               aria-pressed={tool === t}
               onClick={() => selectTool(t)}
-              title={`${TOOL_LABELS[t].label} (${key.toUpperCase()})`}
+              title={`${label} (${key.toUpperCase()})`}
             >
               <ToolIcon tool={t} tint={colorEntry?.hex} />
               <span class="tool-name">
-                {TOOL_LABELS[t].label}{" "}
-                {TOOL_LABELS[t].points && <span class="muted">{TOOL_LABELS[t].points}</span>}
+                {label} {TOOL_POINTS[t] && <span class="muted">{TOOL_POINTS[t]}</span>}
               </span>
               <kbd>{key.toUpperCase()}</kbd>
             </button>

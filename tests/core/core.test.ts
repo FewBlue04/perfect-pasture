@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { boardFromText, boardToText, buildNeighbors, canWall, indexOf } from "../../src/core/board";
-import { evaluate, formatBreakdown, wallPlacementErrors } from "../../src/core/evaluate";
+import { evaluate, wallPlacementErrors } from "../../src/core/evaluate";
 import { tileValue } from "../../src/core/scoring";
 import { validateBoard } from "../../src/core/validate";
 
@@ -48,7 +48,6 @@ describe("evaluate", () => {
     const e = evaluate(boardFromText(room), [{ x: 2, y: 0 }]);
     expect(e.escapes).toBe(false);
     expect(e.breakdown).toEqual({ tiles: 9, items: { cherry: 1, apple: 1, bee: 1 }, score: 9 + 3 + 10 - 5 });
-    expect(formatBreakdown(e.breakdown)).toBe("9 tiles + 1 cherry ×3 + 1 apple ×10 − 1 bee ×5 = 17");
   });
 
   it("follows portals: a sealed room still leaks if its portal's partner is outside", () => {

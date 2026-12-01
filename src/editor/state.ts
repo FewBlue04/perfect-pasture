@@ -5,13 +5,14 @@ import { PORTAL_COLORS } from "../core/portals";
 
 export type Tool = "grass" | "water" | "horse" | "cherry" | "apple" | "bee" | "portal";
 
+/** The editor's tools in palette order, with their labels and keyboard shortcuts. */
 export const TOOLS: { tool: Tool; label: string; key: string }[] = [
   { tool: "grass", label: "Grass", key: "g" },
   { tool: "water", label: "Water", key: "w" },
   { tool: "horse", label: "Horse", key: "h" },
   { tool: "cherry", label: "Cherry", key: "c" },
-  { tool: "apple", label: "Apple", key: "a" },
-  { tool: "bee", label: "Bee", key: "b" },
+  { tool: "apple", label: "Golden apple", key: "a" },
+  { tool: "bee", label: "Bees", key: "b" },
   { tool: "portal", label: "Portal", key: "p" },
 ];
 

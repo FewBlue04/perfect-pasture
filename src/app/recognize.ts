@@ -6,8 +6,8 @@ import type { Board } from "../core/board";
 export interface Recognized {
   board: Board;
   image: HTMLImageElement;
-  /** Where tile (0, 0) starts in the screenshot, and the tile size in screenshot pixels. */
-  geometry: { x0: number; y0: number; cellW: number; cellH: number };
+  /** Where tile (0, 0) starts in the screenshot, and the (square) tile size in screenshot pixels. */
+  geometry: { x0: number; y0: number; cell: number };
   /** Tiles the recognizer wasn't sure about. */
   uncertain: Point[];
 }
@@ -32,7 +32,7 @@ export async function recognizeScreenshot(file: Blob): Promise<Recognized> {
   return {
     board: result.board,
     image,
-    geometry: { x0, y0, cellW: cell, cellH: cell },
+    geometry: { x0, y0, cell },
     uncertain: result.uncertain,
   };
 }

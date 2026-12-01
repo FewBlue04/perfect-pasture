@@ -18,7 +18,6 @@ export interface HighsOutcome {
   code: number;
   /** Solution vector when a feasible pen was found, else null. */
   colValue: number[] | null;
-  objective: number | null;
   dualBound: number | null;
   seconds: number;
 }
@@ -85,7 +84,6 @@ export function runPenModel(
         status: "infeasible",
         code: modelStatus,
         colValue: null,
-        objective: null,
         dualBound: null,
         seconds,
       };
@@ -93,7 +91,7 @@ export function runPenModel(
     const status =
       modelStatus === S.optimal ? "optimal" : modelStatus === S.timeLimit ? "time-limit" : "error";
     if (status === "error") {
-      return { status, code: modelStatus, colValue: null, objective: null, dualBound: null, seconds };
+      return { status, code: modelStatus, colValue: null, dualBound: null, seconds };
     }
 
     // On a time limit HiGHS may or may not have found a feasible pen yet.
@@ -104,7 +102,6 @@ export function runPenModel(
       status,
       code: modelStatus,
       colValue: hasSolution ? Array.from(m.getSolution().colValue) : null,
-      objective: hasSolution ? m.getObjectiveValue() : null,
       dualBound: Number.isFinite(dual) ? dual : null,
       seconds,
     };

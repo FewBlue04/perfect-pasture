@@ -8,7 +8,7 @@ import {
   type Board,
   type Point,
 } from "./board";
-import { ITEM_BONUS, isItem, tileValue, type Item } from "./scoring";
+import { isItem, tileValue, type Item } from "./scoring";
 
 export interface ScoreBreakdown {
   /** Enclosed tiles, including item and portal tiles. */
@@ -57,7 +57,7 @@ export function evaluate(board: Board, walls: Point[]): Evaluation {
   return { escapes, reachable, breakdown: scoreRegion(board, reachable) };
 }
 
-export function scoreRegion(board: Board, region: Iterable<number>): ScoreBreakdown {
+function scoreRegion(board: Board, region: Iterable<number>): ScoreBreakdown {
   const items: Record<Item, number> = { cherry: 0, apple: 0, bee: 0 };
   let tiles = 0;
   let score = 0;
@@ -86,21 +86,4 @@ export function wallPlacementErrors(board: Board, walls: Point[], maxWalls: numb
     if (!canWall(board, i)) errors.push(`wall (${w.x}, ${w.y}) is not on empty grass`);
   }
   return errors;
-}
-
-/** Human-readable score line, e.g. "62 tiles + 2 cherries ×3 + 1 apple ×10 − 1 bee ×5 = 73". */
-export function formatBreakdown(b: ScoreBreakdown): string {
-  const parts = [`${b.tiles} tile${b.tiles === 1 ? "" : "s"}`];
-  const names: Record<Item, [string, string]> = {
-    cherry: ["cherry", "cherries"],
-    apple: ["apple", "apples"],
-    bee: ["bee", "bees"],
-  };
-  for (const item of Object.keys(ITEM_BONUS) as Item[]) {
-    const n = b.items[item];
-    if (!n) continue;
-    const bonus = ITEM_BONUS[item];
-    parts.push(`${bonus < 0 ? "−" : "+"} ${n} ${names[item][n === 1 ? 0 : 1]} ×${Math.abs(bonus)}`);
-  }
-  return `${parts.join(" ")} = ${b.score}`;
 }

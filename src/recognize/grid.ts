@@ -27,7 +27,7 @@ const MIN_TILES = 5;
 const MAX_TILES = 45;
 
 /** How "line-like" each pixel column (axis = "x") or row ("y") is. */
-export function lineProfile(img: RgbaImage, axis: "x" | "y"): Float32Array {
+function lineProfile(img: RgbaImage, axis: "x" | "y"): Float32Array {
   const L = luminance(img);
   const { width: w, height: h } = img;
   const n = axis === "x" ? w : h;

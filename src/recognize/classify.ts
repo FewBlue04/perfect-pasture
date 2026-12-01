@@ -42,7 +42,7 @@ export interface CellReading {
   hue?: number;
 }
 
-export function hsv(r: number, g: number, b: number) {
+function hsv(r: number, g: number, b: number) {
   const max = Math.max(r, g, b);
   const min = Math.min(r, g, b);
   const c = max - min;
