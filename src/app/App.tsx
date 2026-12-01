@@ -1,15 +1,26 @@
 import { useCallback, useMemo, useState } from "preact/hooks";
+import type { Board } from "../core/board";
 import { validateBoard } from "../core/validate";
 import { Editor } from "../editor/Editor";
 import { blankBoard, startHistory, type History } from "../editor/state";
-import { InputPanel } from "./InputPanel";
+import { StaticBoard } from "../render/StaticBoard";
+import { SpriteIcon } from "../render/SpriteIcon";
+import { BOARD_COLORS } from "../render/sprites";
+import type { SolveOutcome } from "../solver/pipeline";
+import { Landing } from "../ui/Landing";
+import { Legend } from "../ui/Legend";
+import { ResultCard } from "../ui/ResultCard";
+import { SolveCard } from "../ui/SolveCard";
 import { recognizeScreenshot, type Recognized } from "./recognize";
-import { SolvePanel, type SolveResult } from "./SolvePanel";
+
+type Stage = "upload" | "check" | "solved";
+type Solved = Extract<SolveOutcome, { kind: "solved" }>;
 
 export function App() {
+  const [stage, setStage] = useState<Stage>("upload");
   const [history, setHistory] = useState<History | null>(null);
   const [screenshot, setScreenshot] = useState<Recognized | null>(null);
-  const [result, setResult] = useState<SolveResult | null>(null);
+  const [result, setResult] = useState<{ board: Board; outcome: Solved; maxWalls: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [uncertainDismissed, setUncertainDismissed] = useState(false);
@@ -26,6 +37,7 @@ export function App() {
       setHistory(startHistory(recognized.board));
       setResult(null);
       setUncertainDismissed(false);
+      setStage("check");
     } catch (e) {
       setError(e instanceof Error ? e.message : "That screenshot couldn't be read.");
     } finally {
@@ -33,15 +45,22 @@ export function App() {
     }
   }, []);
 
-  const onBlank = useCallback((w: number, h: number) => {
+  const onBlank = useCallback(() => {
     setScreenshot(null);
-    setHistory(startHistory(blankBoard(w, h)));
+    setHistory(startHistory(blankBoard(13, 13)));
     setResult(null);
     setError(null);
+    setStage("check");
   }, []);
+
+  const startOver = () => {
+    setStage("upload");
+    setError(null);
+  };
 
   const board = history?.board ?? null;
   const issues = useMemo(() => (board ? validateBoard(board) : []), [board]);
+
   // A flagged tile stops being flagged once the user changes it.
   const uncertain =
     screenshot && board && !uncertainDismissed
@@ -56,60 +75,103 @@ export function App() {
           return before.kind === after.kind && before.portal === after.portal;
         })
       : [];
-  const solution =
-    result && board && result.board === board && result.outcome.kind === "solved"
-      ? { walls: result.outcome.walls, pen: result.outcome.evaluation.reachable }
-      : null;
+
+  const solution = result?.outcome
+    ? { walls: result.outcome.walls, pen: result.outcome.evaluation.reachable }
+    : null;
 
   return (
-    <div class="container">
-      <header>
-        <h1>
-          <span class="icon">🐴</span> Perfect Pasture
-        </h1>
-        <p class="subtitle">Optimal pens for enclose.horse</p>
+    <div class="page">
+      <header class="topbar">
+        <button class="brand" onClick={startOver} aria-label="Perfect Pasture, start over">
+          <SpriteIcon name="horse" size={40} background={BOARD_COLORS.grassLight} />
+          <span class="brand-name">Perfect Pasture</span>
+        </button>
+        {stage !== "upload" && <Stepper stage={stage} />}
+        {stage === "upload" ? (
+          <a class="topbar-link" href="https://github.com/FewBlue04/perfect-pasture">
+            GitHub
+          </a>
+        ) : (
+          <button class="link-button topbar-link" onClick={startOver}>
+            New screenshot
+          </button>
+        )}
       </header>
 
-      {!history || !board ? (
-        <div class="panel start-panel">
-          <div class="panel-body">
-            <InputPanel onImage={onImage} onBlank={onBlank} busy={busy} error={error} />
+      <main>
+        {stage === "upload" || !history || !board ? (
+          <Landing onImage={onImage} onBlank={onBlank} busy={busy} error={error} />
+        ) : stage === "check" || !result ? (
+          <div class="workspace">
+            <Editor
+              history={history}
+              onChange={setHistory}
+              issues={issues}
+              screenshot={screenshot ? { image: screenshot.image, ...screenshot.geometry } : null}
+              uncertain={uncertain}
+              onDismissUncertain={() => setUncertainDismissed(true)}
+            />
+            <SolveCard
+              board={board}
+              issues={issues}
+              uncertainCount={uncertain.length}
+              onSolved={(outcome, maxWalls) => {
+                setResult({ board, outcome, maxWalls });
+                setStage("solved");
+              }}
+            />
           </div>
-        </div>
-      ) : (
-        <div class="workspace">
-          <div class="panel">
-            <div class="panel-header split">
-              <h2 class="panel-title">Check the board</h2>
-              <button class="link-button" onClick={() => setHistory(null)}>
-                ← New board
-              </button>
-            </div>
-            <div class="panel-body">
-              <p class="help-text">
-                Fix any tile that was read wrong: pick a tool, then click or drag on the board.
+        ) : (
+          <div class="workspace">
+            <Legend onEdit={() => setStage("check")} onNew={startOver} />
+            <section class="card board-card">
+              <h1 class="title">Your best pasture</h1>
+              <p class="muted board-help">
+                Place the {result.outcome.walls.length} wooden wall
+                {result.outcome.walls.length === 1 ? "" : "s"} in the game. The horse can graze every wheat
+                tile and nothing else.
               </p>
-              <Editor
-                history={history}
-                onChange={setHistory}
-                issues={issues}
+              <StaticBoard
+                board={result.board}
                 solution={solution}
-                screenshot={screenshot ? { image: screenshot.image, ...screenshot.geometry } : null}
-                uncertain={uncertain}
-                onDismissUncertain={() => setUncertainDismissed(true)}
+                maxCell={52}
+                label={`Solved board: ${result.outcome.walls.length} walls fence the horse into a ${result.outcome.evaluation.breakdown.tiles}-tile pasture`}
               />
-            </div>
+            </section>
+            <ResultCard outcome={result.outcome} maxWalls={result.maxWalls} />
           </div>
-          <div class="panel">
-            <div class="panel-header">
-              <h2 class="panel-title">Solve</h2>
-            </div>
-            <div class="panel-body">
-              <SolvePanel board={board} issues={issues} result={result} onResult={setResult} />
-            </div>
-          </div>
-        </div>
-      )}
+        )}
+      </main>
+
+      <footer class="footer">
+        Based on <a href="https://github.com/dyigitpolat/enclose-horse-solver">enclose-horse-solver</a> by
+        Yigit Polat (MIT). An unofficial fan project, not affiliated with enclose.horse.
+      </footer>
     </div>
+  );
+}
+
+function Stepper({ stage }: { stage: Stage }) {
+  const steps: { id: Stage; label: string }[] = [
+    { id: "upload", label: "Upload" },
+    { id: "check", label: "Check the board" },
+    { id: "solved", label: "Solve" },
+  ];
+  const at = steps.findIndex((s) => s.id === stage);
+  return (
+    <ol class="stepper" aria-label="Progress">
+      {steps.map((s, k) => (
+        <li
+          key={s.id}
+          class={k < at ? "done" : k === at ? "current" : ""}
+          aria-current={k === at ? "step" : undefined}
+        >
+          {k > 0 && <span class="stepper-line" aria-hidden="true" />}
+          <span class="stepper-dot">{k < at ? "✓" : k + 1}</span>
+          {s.label}
+        </li>
+      ))}
+    </ol>
   );
 }

@@ -1,0 +1,194 @@
+import { useEffect, useRef, useState } from "preact/hooks";
+import { portalGroups, type Board } from "../core/board";
+import { blockingIssues, type BoardIssue } from "../core/validate";
+import { SolveCancelled, startSolve, type SolveProgress } from "../solver/client";
+import type { SolveOutcome } from "../solver/pipeline";
+
+interface Props {
+  board: Board;
+  issues: BoardIssue[];
+  uncertainCount: number;
+  onSolved: (outcome: Extract<SolveOutcome, { kind: "solved" }>, maxWalls: number) => void;
+}
+
+const load = (key: string, fallback: string) => {
+  try {
+    return localStorage.getItem(key) ?? fallback;
+  } catch {
+    return fallback;
+  }
+};
+const save = (key: string, value: string) => {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    /* storage unavailable: fine */
+  }
+};
+
+export function SolveCard({ board, issues, uncertainCount, onSolved }: Props) {
+  const [walls, setWalls] = useState(() => load("pp.walls", ""));
+  const [seconds, setSeconds] = useState(() => load("pp.seconds", "10"));
+  const [editingTime, setEditingTime] = useState(false);
+  const [progress, setProgress] = useState<SolveProgress | null>(null);
+  const [solving, setSolving] = useState(false);
+  const [message, setMessage] = useState<{ tone: "error" | "warning"; text: string } | null>(null);
+  const cancelRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => () => cancelRef.current?.(), []);
+  useEffect(() => setMessage(null), [board]);
+
+  const wallCount = Number(walls);
+  const wallsValid = walls.trim() !== "" && Number.isInteger(wallCount) && wallCount >= 0 && wallCount <= 200;
+  const blocking = blockingIssues(issues);
+  const pairs = [...portalGroups(board).values()].filter((g) => g.length === 2).length;
+  const canSolve = wallsValid && blocking.length === 0 && !solving;
+
+  async function solve() {
+    if (!canSolve) return;
+    const limit = Math.max(1, Math.min(120, Number(seconds) || 10));
+    setMessage(null);
+    setProgress(null);
+    setSolving(true);
+    const handle = startSolve(board, wallCount, { timeLimitSec: limit, onProgress: setProgress });
+    cancelRef.current = handle.cancel;
+    try {
+      const outcome = await handle.promise;
+      if (outcome.kind === "solved") onSolved(outcome, wallCount);
+      else if (outcome.kind === "invalid")
+        setMessage({ tone: "error", text: outcome.issues.map((i) => i.message).join(" ") });
+      else setMessage({ tone: "warning", text: outcome.reason });
+    } catch (e) {
+      if (!(e instanceof SolveCancelled)) {
+        setMessage({
+          tone: "error",
+          text: `Something went wrong: ${e instanceof Error ? e.message : String(e)}`,
+        });
+      }
+    } finally {
+      cancelRef.current = null;
+      setSolving(false);
+      setProgress(null);
+    }
+  }
+
+  return (
+    <aside class="card side-card solve-card">
+      <h2 class="title">{blocking.length ? "Before you solve" : "Ready to solve"}</h2>
+      <ul class="checklist">
+        {board.horse && <Check ok>Horse found</Check>}
+        {pairs > 0 && (
+          <Check ok>
+            {pairs} portal pair{pairs === 1 ? "" : "s"} matched
+          </Check>
+        )}
+        {uncertainCount === 0 ? (
+          <Check ok>No tiles flagged for review</Check>
+        ) : (
+          <Check tone="warning">
+            {uncertainCount} tile{uncertainCount === 1 ? "" : "s"} flagged for review
+          </Check>
+        )}
+        {blocking.map((i) => (
+          <Check tone="error" key={i.code + i.message}>
+            {i.message}
+          </Check>
+        ))}
+      </ul>
+
+      <label for="walls" class="field-label">
+        Walls allowed
+      </label>
+      <input
+        id="walls"
+        class="walls-input"
+        type="number"
+        min="0"
+        max="200"
+        inputMode="numeric"
+        placeholder="e.g. 13"
+        value={walls}
+        onInput={(e) => {
+          const v = (e.target as HTMLInputElement).value;
+          setWalls(v);
+          save("pp.walls", v);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") solve();
+        }}
+      />
+      <p class="hint">The puzzle shows this under the board.</p>
+
+      {solving ? (
+        <>
+          <button class="btn btn-primary btn-large" onClick={() => cancelRef.current?.()}>
+            Cancel
+          </button>
+          <p class="progress" role="status">
+            <span class="spinner" aria-hidden="true" />
+            {progress?.bestScore !== undefined ? `Best so far: ${progress.bestScore}` : "Searching…"}
+            {progress?.upperBound !== undefined ? ` · at most ${progress.upperBound} possible` : ""}
+          </p>
+        </>
+      ) : (
+        <button class="btn btn-primary btn-large" disabled={!canSolve} onClick={solve}>
+          Find the best pen
+        </button>
+      )}
+
+      {message && (
+        <p class={`notice ${message.tone}`} role="alert">
+          {message.text}
+        </p>
+      )}
+
+      <p class="hint time-limit">
+        {editingTime ? (
+          <label class="inline-field">
+            Time limit
+            <input
+              type="number"
+              min="1"
+              max="120"
+              value={seconds}
+              onInput={(e) => {
+                const v = (e.target as HTMLInputElement).value;
+                setSeconds(v);
+                save("pp.seconds", v);
+              }}
+              onBlur={() => setEditingTime(false)}
+            />
+            s
+          </label>
+        ) : (
+          <>
+            Time limit {Math.max(1, Math.min(120, Number(seconds) || 10))} s ·{" "}
+            <button class="link-button" onClick={() => setEditingTime(true)}>
+              change
+            </button>
+          </>
+        )}
+      </p>
+    </aside>
+  );
+}
+
+function Check({
+  ok,
+  tone,
+  children,
+}: {
+  ok?: boolean;
+  tone?: "warning" | "error";
+  children: preact.ComponentChildren;
+}) {
+  const t = ok ? "ok" : (tone ?? "ok");
+  return (
+    <li class={`check ${t}`}>
+      <span class="check-mark" aria-hidden="true">
+        {t === "ok" ? "✓" : "!"}
+      </span>
+      <span>{children}</span>
+    </li>
+  );
+}

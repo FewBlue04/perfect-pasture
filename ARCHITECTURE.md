@@ -5,7 +5,7 @@ the solver, runs in the browser.
 
 ## Data flow
 
-1. **Input** (`src/app/InputPanel.tsx`): drop, choose, or paste a screenshot, or start a blank board.
+1. **Input** (`src/ui/Landing.tsx`): drop, choose, or paste a screenshot, or start a blank board.
 2. **Recognize** (`src/recognize/`, called from `src/app/recognize.ts`): `grid.ts` fits the tile grid
    from the game's grid lines; `classify.ts` measures each tile's color mix and shape and decides its kind;
    `index.ts` assigns portal colors (nearest of the 9 measured colors), picks the horse (most white), and
@@ -15,13 +15,17 @@ the solver, runs in the browser.
    comparison overlay.
 4. **Validate** (`src/core/validate.ts`): problems are listed and outlined on the board. Errors, such as a
    missing horse or an unpaired portal, block solving.
-5. **Solve** (`src/app/SolvePanel.tsx` → `src/solver/client.ts`): builds the model (`src/solver/model.ts`)
+5. **Solve** (`src/ui/SolveCard.tsx` → `src/solver/client.ts`): builds the model (`src/solver/model.ts`)
    and runs it in a Web Worker (`src/solver/highs.worker.ts`) with HiGHS, streaming progress. Cancel
    terminates the worker.
 6. **Verify** (`src/solver/pipeline.ts`): decodes the walls, prunes any that don't matter, and re-checks the
    pen with an independent flood fill (`src/core/evaluate.ts`). A pen that leaks is an error, never a result.
-7. **Render** (`src/render/boardCanvas.ts`): draws the board, the pen and walls, highlighted problems, the
-   hovered tile and its portal partner, and the screenshot overlay.
+7. **Render** (`src/render/boardCanvas.ts`): draws the board with the pixel-art sprites in
+   `src/render/sprites.ts` (the same rectangles also draw the UI icons, `SpriteIcon.tsx`): the wheat pen
+   and walls, portal pair numbers, highlighted problems, the hovered tile and its portal partner, and the
+   screenshot overlay. `src/ui/ResultCard.tsx` shows the score breakdown.
+
+`src/app/App.tsx` moves between the three screens: upload, check the board, and solved.
 
 ## Core model (`src/core/`)
 
@@ -70,9 +74,10 @@ runs the same model, HiGHS runner, and pipeline as the browser worker.
 ```
 index.html                   Vite entry
 src/main.tsx                 mounts <App/>
-src/app/                     App shell, input panel, solve panel, screenshot recognition wrapper
+src/app/                     App shell (screens, stepper) and the screenshot recognition wrapper
+src/ui/                      landing page, solve card, result card, legend
 src/editor/                  editor operations (state.ts) and the Editor component
-src/render/                  canvas renderer for boards
+src/render/                  sprites, board canvas renderer, read-only board, sprite icons
 src/core/                    board model, portals, scoring, evaluation, validation
 src/solver/                  MIP model, HiGHS runner, worker, client, pipeline
 src/recognize/               screenshot reader: grid fitting, tile classification, board assembly

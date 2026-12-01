@@ -1,0 +1,46 @@
+import { SpriteIcon } from "../render/SpriteIcon";
+import { BOARD_COLORS } from "../render/sprites";
+
+export function Legend({ onEdit, onNew }: { onEdit: () => void; onNew: () => void }) {
+  const grass = BOARD_COLORS.grassLight;
+  return (
+    <aside class="card toolbox legend">
+      <h2 class="card-label">On the board</h2>
+      <ul class="legend-list">
+        <li>
+          <SpriteIcon name="wall" background={grass} />
+          Wall to place
+        </li>
+        <li>
+          <SpriteIcon
+            name="wheat"
+            background={BOARD_COLORS.wheat}
+            ring={BOARD_COLORS.wheatEdge}
+            opacity={0.85}
+          />
+          Your pasture
+        </li>
+        <li>
+          <SpriteIcon name="cherry" background={grass} />
+          Cherry <span class="muted">+3</span>
+        </li>
+        <li>
+          <SpriteIcon name="apple" background={grass} />
+          Golden apple <span class="muted">+10</span>
+        </li>
+        <li>
+          <SpriteIcon name="bee" background={grass} />
+          Bees <span class="muted">−5</span>
+        </li>
+      </ul>
+      <div class="legend-actions">
+        <button class="btn btn-secondary" onClick={onEdit}>
+          Edit the board
+        </button>
+        <button class="link-button" onClick={onNew}>
+          New screenshot
+        </button>
+      </div>
+    </aside>
+  );
+}

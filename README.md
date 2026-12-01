@@ -26,12 +26,12 @@ place on grass tiles, and your goal is to fence in the largest, most valuable pa
 
 1. Take a screenshot of the puzzle board, and drop it onto the page, choose the file, or paste it with ⌘V.
    You can also start from a blank board and paint it yourself.
-2. **Check the board.** The editor shows what was read. Fix any wrong tile by picking a tool (grass, water,
-   horse, cherry, apple, bee, or a portal color) and clicking or dragging on the board. Slide **Compare
-   with screenshot** to lay your screenshot over the board and spot differences. Problems such as an
-   unpaired portal are listed and outlined in red.
-3. Enter how many walls the puzzle allows and click **Find the best pen**. The pen and the walls to place
-   appear on the board, with the score broken down item by item.
+2. **Check the board.** The board appears as tiles. Fix any wrong tile by picking a tool (grass, water,
+   horse, cherry, golden apple, bees, or one of the 9 numbered portal colors) and clicking or dragging on
+   the board. Tick **Compare with screenshot** to lay your screenshot over the board and spot
+   differences. Problems such as an unpaired portal are listed and outlined in red.
+3. Enter how many walls the puzzle allows and click **Find the best pen**. The walls to place appear on
+   the board, the enclosed pasture fills with wheat, and the score is broken down item by item.
 
 Keyboard: G grass, W water, H horse, C cherry, A apple, B bee, P portal (press again to change color),
 ⌘Z undo, ⇧⌘Z redo. Right-click erases a tile back to grass.
@@ -92,11 +92,13 @@ Every push to `main` is tested and deployed to GitHub Pages.
 
 ## Roadmap
 
-- **Redesigned interface:** walls drawn over your own screenshot, a score breakdown, shareable links,
-  and a mobile-first layout.
+- **Dark theme** to match the new light one.
 
 Later:
 
+- A phone-friendly layout and touch controls.
+- Sharing: a link to a board, and an image of the solved board.
+- Spoiler-free sharing of a result (score only, no walls), and an option to hide the walls until you tap.
 - Recognize walls already placed in the game, so mid-game screenshots work.
 - Full, uncropped phone and desktop screenshots with the game's interface around the board (today the
   reader expects a screenshot cropped to the board).
@@ -133,6 +135,10 @@ Changes so far in Perfect Pasture:
   all 9 portal colors (including telling lime from green), the game's wall-preview cursor, and confidence
   flags. All 12 real puzzles in the test suite now solve to the game's optimal score straight from the
   screenshot (the original reader managed 2).
+- Redesigned the interface, desktop first: a warm pasture look with original pixel-art sprites, a
+  three-step flow (upload, check the board, solve), a tool palette with all 9 numbered portal colors, a
+  readiness checklist before solving, and a results screen where the walls stand on the board and the
+  enclosed pasture fills with wheat, with the score broken down item by item.
 
 Perfect Pasture is an unofficial fan project and is not affiliated with enclose.horse. All credit for
 the game goes to its creator.
