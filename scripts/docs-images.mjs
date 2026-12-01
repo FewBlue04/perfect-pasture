@@ -1185,16 +1185,17 @@ try {
   );
 
   // Favicons from the app's own horse sprite.
-  for (const [name, size] of [
-    ["favicon-32.png", 32],
-    ["apple-touch-icon.png", 180],
+  // iOS rounds the touch icon itself and shows transparent corners as black, so that one is square.
+  for (const [name, size, radius] of [
+    ["favicon-32.png", 32, 0.18],
+    ["apple-touch-icon.png", 180, 0],
   ]) {
     await chrome.viewport(size, size);
     const url = await chrome.evaluate(
       `window.renderScene(${JSON.stringify({
         padding: 0,
         background: null,
-        panels: [{ type: "sprite", sprite: "horse", size }],
+        panels: [{ type: "sprite", sprite: "horse", size, radius }],
       })})`,
     );
     // renderScene renders at the page DPR; downscale to the exact icon size with pngjs.

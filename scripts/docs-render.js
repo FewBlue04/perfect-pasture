@@ -114,7 +114,7 @@ function spritePanel(spec) {
     height: spec.size,
     draw(ctx, x, y) {
       ctx.fillStyle = BOARD_COLORS.grassLight;
-      roundRect(ctx, x, y, spec.size, spec.size, spec.size * 0.18);
+      roundRect(ctx, x, y, spec.size, spec.size, spec.size * (spec.radius ?? 0.18));
       ctx.fill();
       ctx.imageSmoothingEnabled = false;
       drawSprite(ctx, spec.sprite, x, y, spec.size);
