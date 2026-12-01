@@ -75,10 +75,12 @@ or Chromium binary:
 CHROME_PATH=/usr/bin/google-chrome npm run docs:images
 ```
 
-It uses only the project's existing dependencies and Node's built-in WebSocket (no Puppeteer). The output
-is reproducible: rerunning it should change nothing, except that the app's solved-screen screenshots show
-the solve time ("Solved in 1.2 s"), which varies slightly from run to run. It runs locally only and is not
-part of CI or `npm run check`.
+It uses only the project's existing dependencies and Node's built-in WebSocket (no Puppeteer). The board
+images, charts and `numbers.json` are byte-for-byte reproducible on the same machine. The app screenshots
+(`docs/images/` and `public/preview.png`) are not quite: the app's web fonts are antialiased slightly
+differently from run to run (about 0.1% of pixels, at the edges of bold text), and the solved screen shows
+the solve time ("Solved in 1.2 s"). If you didn't change the app, don't commit those four files. The
+script runs locally only and is not part of CI or `npm run check`.
 
 Run it after changing anything that appears in the docs: the renderer, the sprites, the recognizer, the
 solver, or the app layout. Then commit the changed images and `numbers.json` along with your change.

@@ -12,8 +12,9 @@
 //   - Boards are drawn in headless Chrome by src/render/boardCanvas.ts, via scripts/docs-render.html, which
 //     the same Vite server serves. Chrome is driven over the DevTools protocol with Node's built-in WebSocket.
 //   - App screenshots come from the production build, served with `vite preview`.
-//   - Fixed viewport and device pixel ratio, so output is reproducible. The one exception: the app's solved
-//     screen prints the solve time ("Solved in 0.3 s"), which varies from run to run.
+//   - Fixed viewport and device pixel ratio, so board images, charts and numbers.json are byte-for-byte
+//     reproducible. App screenshots are not quite: web-font antialiasing varies by about 0.1% of pixels
+//     between runs, and the solved screen prints the solve time ("Solved in 1.2 s").
 //
 // Requires Node 22+ and Google Chrome. Set CHROME_PATH if Chrome isn't at the default macOS location.
 // Runs locally only; it is not part of CI or `npm run check`.
