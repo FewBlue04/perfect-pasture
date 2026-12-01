@@ -1,8 +1,8 @@
 // The original project's test screenshots, now read by the new recognizer. Each distorted variant (JPEG
 // quality 20, half size, hue/saturation/contrast changes) must read exactly like its base image.
 //
-// Excluded: p4_crop_random_*, p4_combined_2 and p5_combined_2 crop through the middle of tiles. Screenshots
-// that aren't cropped to the board are deferred (see README roadmap, "Later").
+// Excluded: p4_crop_random_*, p5_crop_random_*, p4_combined_2 and p5_combined_2 crop through the middle of
+// tiles. Screenshots that aren't cropped to the board are deferred (see README roadmap, "Later").
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
 import { boardToFixture, portalGroups, pointOf } from "../../src/core/board";

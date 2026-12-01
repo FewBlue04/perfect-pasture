@@ -4,7 +4,9 @@ import wasmUrl from "highs/runtime?url";
 import type { PenModel } from "./model";
 import { runPenModel, type HighsOutcome, type HighsProgress } from "./runHighs";
 
+/** Message from the page: the model to solve and the time limit. */
 export type WorkerRequest = { model: PenModel; timeLimitSec: number };
+/** Messages back to the page: progress updates, then exactly one `done` or `error`. */
 export type WorkerMessage =
   | { type: "progress"; progress: HighsProgress }
   | { type: "done"; outcome: HighsOutcome }

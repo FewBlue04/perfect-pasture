@@ -2,17 +2,20 @@
 
 export type TileKind = "grass" | "water" | "cherry" | "apple" | "bee" | "portal";
 
+/** One tile. The horse is not a tile kind: it stands on grass (see `Board.horse`). */
 export interface Tile {
   kind: TileKind;
   /** Portal color id. Two portal tiles with the same color form a teleport pair. */
   portal?: string;
 }
 
+/** A tile position: column x, row y, from the top-left. */
 export interface Point {
   x: number;
   y: number;
 }
 
+/** A puzzle board. Boards are treated as immutable: edits return a new board. */
 export interface Board {
   width: number;
   height: number;
@@ -28,21 +31,26 @@ export interface Board {
   origin?: Point;
 }
 
+/** Index into `tiles` of the tile at `p`. */
 export const indexOf = (board: Board, p: Point): number => p.y * board.width + p.x;
 
+/** Position of the tile at index `i`. */
 export const pointOf = (board: Board, i: number): Point => ({
   x: i % board.width,
   y: Math.floor(i / board.width),
 });
 
+/** True if `p` lies on the board. */
 export const inBounds = (board: Board, p: Point): boolean =>
   p.x >= 0 && p.y >= 0 && p.x < board.width && p.y < board.height;
 
+/** True for tiles on the outer ring: a horse that reaches one escapes. */
 export const isEdge = (board: Board, i: number): boolean => {
   const { x, y } = pointOf(board, i);
   return x === 0 || y === 0 || x === board.width - 1 || y === board.height - 1;
 };
 
+/** Index of the horse's tile, or −1 if there is no horse. */
 export const horseIndex = (board: Board): number => (board.horse ? indexOf(board, board.horse) : -1);
 
 /** The horse can stand on any tile except water. */
@@ -90,7 +98,7 @@ export function buildNeighbors(board: Board): number[][] {
   return neighbors;
 }
 
-/** Parse a compact text board, used by tests. See `boardToText` for the format. */
+/** Parses a compact text board (format: see `boardToFixture`). Portal letters map through `portals`. */
 export function boardFromText(rows: string[], portals: Record<string, string> = {}): Board {
   const height = rows.length;
   const width = rows[0]?.length ?? 0;
@@ -102,8 +110,7 @@ export function boardFromText(rows: string[], portals: Record<string, string> = 
       if (ch === "H") horse = { x, y };
       const kind = TEXT_TO_KIND[ch];
       if (kind) tiles.push({ kind });
-      else if (/[a-z]/.test(ch) && !TEXT_TO_KIND[ch])
-        tiles.push({ kind: "portal", portal: portals[ch] ?? ch });
+      else if (/[a-z]/.test(ch)) tiles.push({ kind: "portal", portal: portals[ch] ?? ch });
       else throw new Error(`unknown tile '${ch}' at (${x}, ${y})`);
     });
   });
@@ -160,8 +167,10 @@ export function boardToFixture(board: Board): BoardFixture {
   return { rows, portals };
 }
 
+/** Just the text rows of `boardToFixture` (portal letters without the legend). */
 export const boardToText = (board: Board): string[] => boardToFixture(board).rows;
 
+/** Inverse of `boardToFixture`. */
 export const boardFromFixture = (fixture: BoardFixture): Board =>
   boardFromText(fixture.rows, fixture.portals);
 

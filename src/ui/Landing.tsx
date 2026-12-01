@@ -1,3 +1,4 @@
+// The upload screen: drop, choose or paste a screenshot, or start a blank board.
 import { useEffect, useRef, useState } from "preact/hooks";
 import { StaticBoard } from "../render/StaticBoard";
 import { HERO_BOARD, HERO_SCORE, HERO_SOLUTION } from "./heroBoard";
@@ -9,6 +10,7 @@ interface Props {
   error: string | null;
 }
 
+/** The landing page. `onImage` receives the chosen screenshot; `onBlank` starts an empty board. */
 export function Landing({ onImage, onBlank, busy, error }: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
@@ -115,6 +117,7 @@ export function Landing({ onImage, onBlank, busy, error }: Props) {
   );
 }
 
+/** One of the three "how it works" cards. */
 function Step({ n, title, text }: { n: number; title: string; text: string }) {
   return (
     <div class="card step">

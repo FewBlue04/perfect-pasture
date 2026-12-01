@@ -1,3 +1,4 @@
+// A read-only board, used for the landing-page example and the solved result.
 import { useEffect, useRef } from "preact/hooks";
 import type { Board, Point } from "../core/board";
 import { drawBoard } from "./boardCanvas";

@@ -1,7 +1,9 @@
+// Board checks before solving, with messages for the person using the app.
 import { horseIndex, isEdge, pointOf, portalGroups, type Board, type Point } from "./board";
 import { countOf } from "./format";
 import { portalLabel } from "./portals";
 
+/** One problem found on a board, with the tiles to highlight. */
 export interface BoardIssue {
   /** Errors block solving; warnings are shown but don't. */
   severity: "error" | "warning";
@@ -72,4 +74,5 @@ export function validateBoard(board: Board): BoardIssue[] {
   return issues;
 }
 
+/** The issues that prevent solving. */
 export const blockingIssues = (issues: BoardIssue[]) => issues.filter((i) => i.severity === "error");

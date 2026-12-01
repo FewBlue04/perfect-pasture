@@ -22,6 +22,7 @@
 import { buildNeighbors, canWall, horseIndex, isEdge, pointOf, type Board, type Point } from "../core/board";
 import { tileValue } from "../core/scoring";
 
+/** The MILP in the shape HiGHS's `passModel` expects, plus what's needed to decode a solution. */
 export interface PenModel {
   numCols: number;
   numRows: number;
@@ -47,6 +48,7 @@ export interface PenModel {
   maxWalls: number;
 }
 
+/** A model, or the reason none is needed because no pen is possible. */
 export type BuildResult =
   | { kind: "model"; model: PenModel }
   /** The horse touches an edge tile that can't be walled (or is on one), so no pen is possible. */
@@ -54,6 +56,7 @@ export type BuildResult =
 
 const INF = Number.POSITIVE_INFINITY;
 
+/** Builds the MILP for the best pen on `board` with at most `maxWalls` walls (see the header comment). */
 export function buildPenModel(board: Board, maxWalls: number): BuildResult {
   if (!Number.isInteger(maxWalls) || maxWalls < 0) throw new Error(`invalid wall limit: ${maxWalls}`);
   const horse = horseIndex(board);
@@ -137,6 +140,7 @@ export function buildPenModel(board: Board, maxWalls: number): BuildResult {
     );
 
   // Connectivity via single-commodity flow on arcs between candidate pen tiles.
+  // An arc never needs to carry more than one unit per other pen tile, so that is the capacity (big-M).
   const bigM = Math.max(1, penCol.size - 1);
   const balance = new Map<number, [number, number][]>(); // pen tile -> (inflow − outflow) terms
   for (const v of penCol.keys()) balance.set(v, []);

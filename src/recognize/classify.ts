@@ -4,7 +4,7 @@
 // (measured from real screenshots):
 //   water   navy (#112244, #224466), plus a brown lip on top-edge tiles
 //   horse   ~40% pure white
-//   cherry  dark reds (#771122, #aa2222) in a wide shape (two cherries side by side)
+//   cherry  dark reds (#771122, #aa2222): two cherries side by side
 //   apple   gold/yellow (~50° hue) in a round shape with a soft glow
 //   bee     three small bees: cyan wings (#99dddd), black, yellow
 //   portal  a tall oval of one vivid color (9 colors) with a dark outline
@@ -18,6 +18,7 @@ import type { RgbaImage } from "./image";
 /** What a tile looks like. The horse is found separately (see index.ts); its tile reads as grass. */
 export type CellKind = TileKind;
 
+/** Fractions of a tile's sampled pixels in each color family, plus the shape of its vivid pixels. */
 export interface CellFeatures {
   water: number;
   white: number;
@@ -35,6 +36,7 @@ export interface CellFeatures {
   vividHue: number;
 }
 
+/** The classifier's verdict for one tile. */
 export interface CellReading {
   kind: CellKind;
   features: CellFeatures;
@@ -62,6 +64,7 @@ const isWhite = (r: number, g: number, b: number) => r >= 225 && g >= 225 && b >
 
 /** Measures the color mix of the tile whose top-left pixel is (px, py), size `cell` pixels. */
 export function measureCell(img: RgbaImage, px: number, py: number, cell: number): CellFeatures {
+  // Sample about 48 pixels per side however large the tile is: enough for the fractions, and fast.
   const step = Math.max(1, Math.floor(cell / 48));
   const x0 = Math.max(0, Math.floor(px + cell * 0.1));
   const x1 = Math.min(img.width, Math.ceil(px + cell * 0.9));
@@ -98,6 +101,8 @@ export function measureCell(img: RgbaImage, px: number, py: number, cell: number
       if (h >= 35 && h <= 70 && s > 0.45 && v > 0.7) yellow++;
       if (h >= 170 && h <= 195 && s > 0.2 && s < 0.45 && v > 0.75) wing++;
       if (h >= 150 && h <= 200 && s > 0.1 && s < 0.32 && v >= 0.33 && v <= 0.66) cursorGrey++;
+      // "Vivid": clearly colored and bright, unlike grass, water and outlines. Portals, apples and cherries
+      // are mostly vivid; the hue and extent of these pixels tell them apart.
       if (s > 0.25 && v > 0.55 && !pureWhite) {
         vivid++;
         const a = (h * Math.PI) / 180;

@@ -8,6 +8,7 @@ export const TINT = "tint";
 
 const OUTLINE = "rgba(31,42,30,0.55)";
 
+/** Every sprite, keyed by name. Coordinates are in a 16×16 grid. */
 export const SPRITES = {
   tuft: [
     [4, 10, 1, 2, "#6A9F55"],
@@ -137,6 +138,7 @@ export const SPRITES = {
   ],
 } as const satisfies Record<string, readonly Rect[]>;
 
+/** The name of a sprite in `SPRITES`. */
 export type SpriteName = keyof typeof SPRITES;
 
 /** Board colors shared by the canvas renderer and the UI. */

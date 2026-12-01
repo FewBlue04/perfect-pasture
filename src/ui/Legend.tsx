@@ -1,7 +1,9 @@
+// Legend for the solved board, with actions to edit the board or start over.
 import { itemPoints } from "../core/format";
 import { SpriteIcon } from "../render/SpriteIcon";
 import { BOARD_COLORS } from "../render/sprites";
 
+/** Explains the solved board's tiles. */
 export function Legend({ onEdit, onNew }: { onEdit: () => void; onNew: () => void }) {
   const grass = BOARD_COLORS.grassLight;
   return (

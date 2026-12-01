@@ -1,3 +1,4 @@
+// The board editor: tool palette, the editable board canvas, resize controls and the screenshot overlay.
 import { useEffect, useRef, useState } from "preact/hooks";
 import { boardToFixture, inBounds, indexOf, type Point } from "../core/board";
 import { countOf, itemPoints } from "../core/format";
@@ -22,6 +23,7 @@ import {
   type Tool,
 } from "./state";
 
+/** Props for `Editor`. The board and its history are owned by the app; the editor reports changes. */
 export interface EditorProps {
   history: History;
   onChange: (h: History) => void;

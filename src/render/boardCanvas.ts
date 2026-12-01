@@ -9,16 +9,17 @@ import { BOARD_COLORS as C, drawSprite } from "./sprites";
 /** Where the board sits inside the source screenshot, for the comparison overlay. */
 export interface ScreenshotOverlay {
   image: HTMLImageElement;
-  /** Pixel position of tile (0, 0)'s top-left corner in the screenshot, and tile size in screenshot pixels. */
+  /** Top-left corner of tile (0, 0) in the screenshot, and the tile size, in screenshot pixels. */
   x0: number;
   y0: number;
   cell: number;
-  /** Board tile (x, y) shows screenshot tile (x − colOffset, y − rowOffset); changes when rows/cols are added. */
+  /** Board tile (x, y) shows screenshot tile (x − colOffset, y − rowOffset); set from `Board.origin`. */
   colOffset: number;
   rowOffset: number;
   opacity: number;
 }
 
+/** What to draw on the board canvas. */
 export interface DrawOptions {
   board: Board;
   /** Tile size in CSS pixels. */
@@ -31,6 +32,7 @@ export interface DrawOptions {
   overlay?: ScreenshotOverlay | null;
 }
 
+/** Draws the board at `cell` CSS pixels per tile, sizing the canvas for the device pixel ratio. */
 export function drawBoard(canvas: HTMLCanvasElement, opts: DrawOptions) {
   const { board, cell } = opts;
   const dpr = window.devicePixelRatio || 1;
@@ -70,6 +72,7 @@ export function drawBoard(canvas: HTMLCanvasElement, opts: DrawOptions) {
         drawSprite(ctx, "wheat", px, py, cell);
         ctx.globalAlpha = 1;
       } else if (tile.kind === "grass" && i !== horse && !walls.has(i) && (x * 7 + y * 11) % 6 === 0) {
+        // A tuft on about 1 in 6 plain grass tiles, in a fixed scattered pattern so it never flickers.
         drawSprite(ctx, "tuft", px, py, cell);
       }
 

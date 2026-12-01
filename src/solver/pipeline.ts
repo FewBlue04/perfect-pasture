@@ -8,11 +8,13 @@ import { blockingIssues, validateBoard, type BoardIssue } from "../core/validate
 import { buildPenModel, decodeWalls, scoreUpperBound, type PenModel } from "./model";
 import type { HighsOutcome } from "./runHighs";
 
+/** A model ready to solve, or why the board can't be solved. */
 export type Prepared =
   | { kind: "model"; model: PenModel }
   | { kind: "invalid"; issues: BoardIssue[] }
   | { kind: "impossible"; reason: string };
 
+/** The end result of a solve, as shown to the user. */
 export type SolveOutcome =
   | {
       kind: "solved";
@@ -31,12 +33,17 @@ export type SolveOutcome =
 /** A solve that produced a pen. */
 export type SolvedOutcome = Extract<SolveOutcome, { kind: "solved" }>;
 
+/** Validates the board and builds its model. */
 export function prepareSolve(board: Board, maxWalls: number): Prepared {
   const issues = blockingIssues(validateBoard(board));
   if (issues.length) return { kind: "invalid", issues };
   return buildPenModel(board, maxWalls);
 }
 
+/**
+ * Turns a HiGHS outcome into the user-facing result: decodes and prunes the walls, then re-checks the pen
+ * with an independent flood fill. Throws if the pen leaks, which would be a bug.
+ */
 export function finishSolve(board: Board, model: PenModel, outcome: HighsOutcome): SolveOutcome {
   const { seconds } = outcome;
   if (outcome.status === "infeasible") {

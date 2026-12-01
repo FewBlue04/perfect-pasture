@@ -1,3 +1,4 @@
+// The check screen's solve card: readiness checklist, wall limit, solve/cancel and progress.
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { portalGroups, type Board } from "../core/board";
@@ -42,6 +43,7 @@ const save = (key: string, value: string) => {
   }
 };
 
+/** Collects the wall limit and runs the solver. Calls `onSolved` when a pen is found. */
 export function SolveCard({ board, issues, uncertainCount, onSolved }: Props) {
   const [walls, setWalls] = useState(() => load(WALLS_KEY, ""));
   const [seconds, setSeconds] = useState(() => load(TIME_LIMIT_KEY, String(DEFAULT_TIME_LIMIT)));
@@ -184,6 +186,7 @@ export function SolveCard({ board, issues, uncertainCount, onSolved }: Props) {
   );
 }
 
+/** One line of the readiness checklist. */
 function Check({
   ok,
   tone,

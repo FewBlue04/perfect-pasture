@@ -1,3 +1,5 @@
+// Plays a set of walls out on a board and scores the pen: the ground truth that every solver answer is
+// checked against.
 import {
   buildNeighbors,
   canWall,
@@ -10,6 +12,7 @@ import {
 } from "./board";
 import { isItem, tileValue, type Item } from "./scoring";
 
+/** A pen's score and what it is made of. */
 export interface ScoreBreakdown {
   /** Enclosed tiles, including item and portal tiles. */
   tiles: number;
@@ -18,6 +21,7 @@ export interface ScoreBreakdown {
   score: number;
 }
 
+/** The result of playing a set of walls out on a board. */
 export interface Evaluation {
   /** True if the horse can reach the edge of the grid (the pen doesn't count). */
   escapes: boolean;
@@ -57,6 +61,7 @@ export function evaluate(board: Board, walls: Point[]): Evaluation {
   return { escapes, reachable, breakdown: scoreRegion(board, reachable) };
 }
 
+/** Scores a set of tiles as a pen. */
 function scoreRegion(board: Board, region: Iterable<number>): ScoreBreakdown {
   const items: Record<Item, number> = { cherry: 0, apple: 0, bee: 0 };
   let tiles = 0;

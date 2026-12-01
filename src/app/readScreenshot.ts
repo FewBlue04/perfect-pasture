@@ -2,6 +2,7 @@
 import type { Board, Point } from "../core/board";
 import { recognize } from "../recognize";
 
+/** A board read from a screenshot, plus what the editor needs for the comparison overlay. */
 export interface Recognized {
   board: Board;
   image: HTMLImageElement;
@@ -11,6 +12,7 @@ export interface Recognized {
   uncertain: Point[];
 }
 
+/** Decodes an image file in the browser and reads the board from it. Rejects with a user-facing message. */
 export async function recognizeScreenshot(file: Blob): Promise<Recognized> {
   const image = await loadImage(file);
   // Let the browser paint the loading state before the CPU-heavy work.

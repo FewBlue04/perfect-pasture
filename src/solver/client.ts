@@ -4,6 +4,7 @@ import { finishSolve, prepareSolve, scoreFromObjective, type SolveOutcome } from
 import { scoreUpperBound } from "./model";
 import type { WorkerMessage, WorkerRequest } from "./highs.worker";
 
+/** Live progress from a running solve, in score units. */
 export interface SolveProgress {
   /** Best score found so far, if any. */
   bestScore?: number;
@@ -12,18 +13,24 @@ export interface SolveProgress {
   seconds: number;
 }
 
+/** A running solve. */
 export interface SolveHandle {
   promise: Promise<SolveOutcome>;
   /** Stops the solve. The promise then rejects with a SolveCancelled error. */
   cancel: () => void;
 }
 
+/** Rejection reason when the user cancels a solve. */
 export class SolveCancelled extends Error {
   constructor() {
     super("Solve cancelled");
   }
 }
 
+/**
+ * Validates the board and, if it can be solved, starts HiGHS in a new Web Worker. Boards that are invalid or
+ * impossible resolve immediately without a worker.
+ */
 export function startSolve(
   board: Board,
   maxWalls: number,

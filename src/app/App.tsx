@@ -1,3 +1,4 @@
+// The app shell: the three screens (upload, check the board, solved), the top bar and the footer credit.
 import { useCallback, useMemo, useState } from "preact/hooks";
 import type { Board } from "../core/board";
 import { countOf } from "../core/format";
@@ -16,6 +17,7 @@ import { recognizeScreenshot, type Recognized } from "./readScreenshot";
 
 type Stage = "upload" | "check" | "solved";
 
+/** Root component. Holds the board, its undo history, the screenshot and the result. */
 export function App() {
   const [stage, setStage] = useState<Stage>("upload");
   const [history, setHistory] = useState<History | null>(null);
@@ -153,6 +155,7 @@ export function App() {
   );
 }
 
+/** The three-step progress indicator in the top bar. */
 function Stepper({ stage }: { stage: Stage }) {
   const steps: { id: Stage; label: string }[] = [
     { id: "upload", label: "Upload" },

@@ -1,3 +1,4 @@
+// Small sprite icons for the UI, drawn as SVG from the same rectangles as the board.
 import { SPRITES, TINT, type Rect, type SpriteName } from "./sprites";
 
 interface Props {

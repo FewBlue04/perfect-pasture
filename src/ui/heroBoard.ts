@@ -39,5 +39,6 @@ const walls: Point[] = [
 ].map(([x, y]) => ({ x, y }));
 
 const result = evaluate(HERO_BOARD, walls);
+/** The optimal walls and the pen they enclose (score 36, the game's optimum). */
 export const HERO_SOLUTION = { walls, pen: result.reachable };
 export const HERO_SCORE = result.breakdown.score;

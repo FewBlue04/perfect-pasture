@@ -9,6 +9,7 @@ const PROGRESS_INTERVAL_SEC = 0.2;
 /** Until it finds a feasible pen, HiGHS reports an infinite or huge placeholder primal bound. */
 const NO_SOLUTION_BOUND = 1e20;
 
+/** A progress report from HiGHS, in objective units. */
 export interface HighsProgress {
   /** Best objective found so far (undefined before the first feasible pen). */
   primal?: number;
@@ -17,6 +18,7 @@ export interface HighsProgress {
   seconds: number;
 }
 
+/** How a HiGHS run ended, as plain data that can cross the worker boundary. */
 export interface HighsOutcome {
   status: "optimal" | "time-limit" | "infeasible" | "error";
   /** Raw HiGHS status code, for debugging. */
@@ -27,6 +29,7 @@ export interface HighsOutcome {
   seconds: number;
 }
 
+/** Solves `model` with HiGHS, synchronously, within `timeLimitSec`. Always disposes the HiGHS model. */
 export function runPenModel(
   highs: Highs,
   model: PenModel,

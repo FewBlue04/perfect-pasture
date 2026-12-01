@@ -3,6 +3,7 @@
 import { indexOf, portalGroups, type Board, type Point, type Tile } from "../core/board";
 import { PORTAL_COLORS } from "../core/portals";
 
+/** What a click on the board paints. */
 export type Tool = "grass" | "water" | "horse" | "cherry" | "apple" | "bee" | "portal";
 
 /** The editor's tools in palette order, with their labels and keyboard shortcuts. */
@@ -16,6 +17,7 @@ export const TOOLS: { tool: Tool; label: string; key: string }[] = [
   { tool: "portal", label: "Portal", key: "p" },
 ];
 
+/** Board size limits for the editor, in tiles per side. */
 export const MIN_SIZE = 3;
 export const MAX_SIZE = 40;
 
@@ -53,6 +55,7 @@ export function applyTool(board: Board, at: Point, tool: Tool, portalColor?: str
   return { ...board, tiles: replaceTile(board.tiles, i, next) };
 }
 
+/** A board side, for adding or removing a row or column. */
 export type Side = "top" | "bottom" | "left" | "right";
 
 /** Adds (+1) or removes (−1) a row or column of grass on one side. The horse stays on its tile. */
@@ -102,6 +105,7 @@ export function portalCounts(board: Board): Map<string, number> {
 
 // ---- Undo history ----
 
+/** The current board with its undo and redo stacks. */
 export interface History {
   board: Board;
   past: Board[];
@@ -110,6 +114,7 @@ export interface History {
 
 const HISTORY_LIMIT = 200;
 
+/** A history with no undo or redo steps. */
 export const startHistory = (board: Board): History => ({ board, past: [], future: [] });
 
 /** Records a change from `before` to `after` as one undo step (e.g. a whole paint stroke). */
@@ -118,12 +123,14 @@ export function record(h: History, before: Board, after: Board): History {
   return { board: after, past: [...h.past, before].slice(-HISTORY_LIMIT), future: [] };
 }
 
+/** Steps back one change; a no-op when there is nothing to undo. */
 export function undo(h: History): History {
   const prev = h.past[h.past.length - 1];
   if (!prev) return h;
   return { board: prev, past: h.past.slice(0, -1), future: [h.board, ...h.future] };
 }
 
+/** Re-applies the last undone change; a no-op when there is nothing to redo. */
 export function redo(h: History): History {
   const next = h.future[0];
   if (!next) return h;

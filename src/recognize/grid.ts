@@ -11,6 +11,7 @@
 
 import { luminance, type RgbaImage } from "./image";
 
+/** The fitted tile grid. */
 export interface GridFit {
   cols: number;
   rows: number;
@@ -32,6 +33,7 @@ function lineProfile(img: RgbaImage, axis: "x" | "y"): Float32Array {
   const { width: w, height: h } = img;
   const n = axis === "x" ? w : h;
   const profile = new Float32Array(n);
+  // Grid lines are 1–2 px wide, so compare each pixel with the pixels 2 px to either side.
   const d = 2;
   for (let a = d; a < n - d; a++) {
     let sum = 0;
@@ -39,6 +41,7 @@ function lineProfile(img: RgbaImage, axis: "x" | "y"): Float32Array {
     for (let b = 0; b < m; b++) {
       const at = (k: number) => (axis === "x" ? L[b * w + k] : L[k * w + b]);
       const ridge = at(a) - (at(a - d) + at(a + d)) / 2;
+      // Cap each pixel's contribution so a few high-contrast sprite edges can't outweigh a faint line.
       if (ridge > 0) sum += Math.min(ridge, 40);
     }
     profile[a] = sum / m;
@@ -53,6 +56,7 @@ function lineProfile(img: RgbaImage, axis: "x" | "y"): Float32Array {
  * and misses elsewhere.
  */
 function combScore(profile: Float32Array, start: number, period: number, count: number): number {
+  // Allow each line to be off by 2% of a tile, for rounding and resampling in scaled screenshots.
   const tol = Math.max(1, Math.round(period * 0.02));
   const strengths: number[] = [];
   for (let k = 1; k < count; k++) {
@@ -71,6 +75,7 @@ function combScore(profile: Float32Array, start: number, period: number, count: 
 function fitAxis(profile: Float32Array, length: number, count: number) {
   const nominal = length / count;
   let best = { score: -1, start: 0, period: nominal };
+  // Try tile sizes within ±3% of an even split (the board may not fill the image exactly).
   for (let f = 0.97; f <= 1.0301; f += 0.0025) {
     const period = nominal * f;
     const slack = length - period * count;
@@ -87,6 +92,7 @@ function fitAxis(profile: Float32Array, length: number, count: number) {
   return best;
 }
 
+/** Finds the tile grid in a screenshot cropped to the board. Throws if no grid stands out. */
 export function findGrid(img: RgbaImage): GridFit {
   const px = lineProfile(img, "x");
   const py = lineProfile(img, "y");

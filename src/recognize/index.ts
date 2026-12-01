@@ -10,6 +10,7 @@ import { classifyCell, measureCell, type CellReading } from "./classify";
 import { findGrid, type GridFit } from "./grid";
 import type { RgbaImage } from "./image";
 
+/** Everything the recognizer read from a screenshot. */
 export interface Recognition {
   board: Board;
   grid: GridFit;
@@ -25,6 +26,7 @@ const MIN_HORSE_WHITE = 0.1;
 /** Lime and green, the closest portal colors, are 26° apart; half that is the most a hue may be off. */
 const MAX_HUE_ERROR = 10;
 
+/** Reads a board from screenshot pixels. Throws if no tile grid is found. */
 export function recognize(img: RgbaImage): Recognition {
   const grid = findGrid(img);
   const { cols, rows, cell, x0, y0 } = grid;

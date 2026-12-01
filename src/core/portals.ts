@@ -14,6 +14,7 @@ export interface PortalColor {
   hue: number;
 }
 
+/** The game's portal colors, in the order the editor numbers them (1–9). */
 export const PORTAL_COLORS: readonly PortalColor[] = [
   { id: "red", label: "red", hex: "#c24d61", hue: 350 },
   { id: "orange", label: "orange", hex: "#d28350", hue: 24 },
@@ -43,6 +44,7 @@ export function portalColor(id: string): PortalColor | undefined {
   return byId.get(id) ?? byId.get(id.replace(/-\d+$/, ""));
 }
 
+/** Human-readable name for a portal id: "light blue", or "orange 2" for a second orange pair. */
 export function portalLabel(id: string): string {
   const base = portalColor(id);
   if (!base) return id;
@@ -50,6 +52,7 @@ export function portalLabel(id: string): string {
   return suffix && !byId.has(id) ? `${base.label} ${suffix}` : base.label;
 }
 
+/** Display color for a portal id; grey for ids outside the palette. */
 export function portalHex(id: string): string {
   return portalColor(id)?.hex ?? "#b8b8b8";
 }

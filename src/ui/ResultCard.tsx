@@ -1,3 +1,4 @@
+// The solved screen's score card: total, breakdown by item, and the walls to place.
 import { Fragment } from "preact";
 import { countOf, signedPoints } from "../core/format";
 import { ITEM_BONUS, type Item } from "../core/scoring";
@@ -9,6 +10,7 @@ const ITEM_NAMES: Record<Item, [string, string]> = {
   bee: ["bee swarm", "bee swarms"],
 };
 
+/** Score card for a solved board. */
 export function ResultCard({ outcome, maxWalls }: { outcome: SolvedOutcome; maxWalls: number }) {
   const { breakdown } = outcome.evaluation;
   const items = (Object.keys(ITEM_BONUS) as Item[]).filter((k) => breakdown.items[k] > 0);
