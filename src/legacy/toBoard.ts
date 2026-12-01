@@ -17,15 +17,15 @@ export interface LegacyGridData {
   debug?: { portalCells?: (LegacyPoint & { hueKey: number })[] };
 }
 
-/** Rough color name for a portal hue, used in messages like "The orange portal has 1 tile". */
-export function portalColorName(hue: number): string {
+/** Nearest palette color id for a portal hue (see src/core/portals.ts). */
+export function portalColorId(hue: number): string {
   const h = ((hue % 360) + 360) % 360;
   if (h < 15 || h >= 340) return "red";
   if (h < 40) return "orange";
   if (h < 75) return "yellow";
   if (h < 165) return "green";
-  if (h < 215) return "light blue";
-  if (h < 250) return "dark blue";
+  if (h < 215) return "light-blue";
+  if (h < 250) return "dark-blue";
   if (h < 290) return "purple";
   return "pink";
 }
@@ -34,14 +34,14 @@ export function legacyToBoard(data: LegacyGridData): Board {
   const { width, height, grid } = data;
   const key = (p: LegacyPoint) => `${p.x},${p.y}`;
 
-  // Give every detected pair its own color id; repeat names get a number ("orange 2").
+  // Give every detected pair its own color id; a repeated color gets a number ("orange-2").
   const portalId = new Map<string, string>();
   const used = new Map<string, number>();
   const uniqueName = (hue: number) => {
-    const name = portalColorName(hue);
-    const n = (used.get(name) ?? 0) + 1;
-    used.set(name, n);
-    return n === 1 ? name : `${name} ${n}`;
+    const id = portalColorId(hue);
+    const n = (used.get(id) ?? 0) + 1;
+    used.set(id, n);
+    return n === 1 ? id : `${id}-${n}`;
   };
   for (const pair of data.portalPairs ?? []) {
     const id = uniqueName(pair.hueKey);

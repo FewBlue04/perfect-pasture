@@ -23,10 +23,17 @@ place on grass tiles, and your goal is to fence in the largest, most valuable pa
 
 ## How to use it
 
-1. Take a screenshot of the puzzle board.
-2. Drop it onto the page (or click to choose a file).
-3. Enter how many walls the puzzle allows.
-4. Click **Analyze & Optimize**. The pen, the walls to place, and the score appear on the board.
+1. Take a screenshot of the puzzle board, and drop it onto the page, choose the file, or paste it with ⌘V.
+   You can also start from a blank board and paint it yourself.
+2. **Check the board.** The editor shows what was read. Fix any wrong tile by picking a tool (grass, water,
+   horse, cherry, apple, bee, or a portal color) and clicking or dragging on the board. Slide **Compare
+   with screenshot** to lay your screenshot over the board and spot differences. Problems such as an
+   unpaired portal are listed and outlined in red.
+3. Enter how many walls the puzzle allows and click **Find the best pen**. The pen and the walls to place
+   appear on the board, with the score broken down item by item.
+
+Keyboard: G grass, W water, H horse, C cherry, A apple, B bee, P portal (press again to change color),
+⌘Z undo, ⇧⌘Z redo. Right-click erases a tile back to grass.
 
 ## How it works
 
@@ -72,7 +79,6 @@ Every push to `main` is tested and deployed to GitHub Pages.
 
 ## Roadmap
 
-- **Map editor:** fix any tile by hand before solving, or build a board from scratch.
 - **New recognizer:** works on full phone and desktop screenshots, tells all tile types and portal colors
   apart, and flags any tile it isn't sure about.
 - **Redesigned interface:** walls drawn over your own screenshot, a score breakdown, shareable links,
@@ -102,6 +108,9 @@ Changes so far in Perfect Pasture:
 - Added a shared board model with plain-language validation (missing horse, unpaired portals, a horse on
   the edge) and a solver test suite cross-checked against brute force.
 - Fixed a hidden 70% cut to the time budget and added a working Cancel button.
+- Added a map editor: paint any tile, place the horse, pick portal colors with pair numbers, resize the
+  board, undo and redo, compare against the screenshot with an overlay, see problems highlighted live, or
+  build a board from scratch. Replaced the original UI wiring with Preact components.
 
 Perfect Pasture is an unofficial fan project and is not affiliated with enclose.horse. All credit for
 the game goes to its creator.

@@ -3,8 +3,5 @@ vendor
 package-lock.json
 tests/fixtures
 # Legacy code ported verbatim from the original project; reformatting it would hide its history.
-# It is replaced in Phases 2–4.
+# It is replaced in Phase 3.
 src/legacy/recognizer.js
-src/legacy/render.js
-src/app/legacyController.js
-src/styles.css

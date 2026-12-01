@@ -20,6 +20,12 @@ export interface Board {
   tiles: Tile[];
   /** The horse stands on a grass tile. Null when no horse has been found or placed. */
   horse: Point | null;
+  /**
+   * For boards read from a screenshot: the screenshot grid cell that tile (0, 0) corresponds to. Starts at
+   * (0, 0) and shifts when rows or columns are added or removed on the top or left, keeping the comparison
+   * overlay aligned.
+   */
+  origin?: Point;
 }
 
 export const indexOf = (board: Board, p: Point): number => p.y * board.width + p.x;
@@ -104,24 +110,60 @@ export function boardFromText(rows: string[], portals: Record<string, string> = 
   return { width, height, tiles, horse };
 }
 
+/** A board as text rows plus a legend mapping portal letters to color ids. Used for fixtures and export. */
+export interface BoardFixture {
+  rows: string[];
+  portals: Record<string, string>;
+}
+
+const PORTAL_LETTERS = "abdefghijklmnopqrstuvwxyz"; // every lowercase letter except c (cherry)
+
 /**
  * Text format, one character per tile: `.` grass, `~` water, `H` horse (on grass), `c` cherry, `A` apple,
- * `B` bee. Portals are other lowercase letters; tiles with the same letter are a pair.
+ * `B` bee. Portals are other lowercase letters; tiles with the same letter are a pair, and the legend maps
+ * each letter to its color id.
  */
-export function boardToText(board: Board): string[] {
-  const rows: string[] = [];
+export function boardToFixture(board: Board): BoardFixture {
+  // A portal id that is already a usable single letter keeps it; others get the next free letter.
+  const letterFor = new Map<string, string>();
+  const taken = new Set<string>();
+  const ids = [...portalGroups(board).keys()];
+  for (const id of ids) {
+    if (id.length === 1 && PORTAL_LETTERS.includes(id)) {
+      letterFor.set(id, id);
+      taken.add(id);
+    }
+  }
+  for (const id of ids) {
+    if (letterFor.has(id)) continue;
+    const letter = [...PORTAL_LETTERS].find((l) => !taken.has(l));
+    if (!letter) throw new Error("too many portal colors to write as text");
+    letterFor.set(id, letter);
+    taken.add(letter);
+  }
+
   const h = horseIndex(board);
+  const rows: string[] = [];
   for (let y = 0; y < board.height; y++) {
     let row = "";
     for (let x = 0; x < board.width; x++) {
       const i = y * board.width + x;
       const tile = board.tiles[i];
-      row += i === h ? "H" : tile.kind === "portal" ? (tile.portal ?? "?")[0] : KIND_TO_TEXT[tile.kind];
+      if (i === h) row += "H";
+      else if (tile.kind === "portal") row += letterFor.get(tile.portal ?? "") ?? "?";
+      else row += KIND_TO_TEXT[tile.kind];
     }
     rows.push(row);
   }
-  return rows;
+  const portals: Record<string, string> = {};
+  for (const [id, letter] of letterFor) portals[letter] = id;
+  return { rows, portals };
 }
+
+export const boardToText = (board: Board): string[] => boardToFixture(board).rows;
+
+export const boardFromFixture = (fixture: BoardFixture): Board =>
+  boardFromText(fixture.rows, fixture.portals);
 
 const TEXT_TO_KIND: Record<string, TileKind> = {
   ".": "grass",

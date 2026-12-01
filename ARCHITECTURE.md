@@ -5,17 +5,21 @@ the solver, runs in the browser.
 
 ## Data flow
 
-1. **Upload:** the user drops a screenshot (`src/app/legacyController.js`).
-2. **Recognize:** the legacy recognizer (`src/legacy/recognizer.js`) detects the grid and classifies tiles;
-   `src/legacy/toBoard.ts` converts its output into a `Board`.
-3. **Validate:** `validateBoard` (`src/core/validate.ts`) reports problems in plain language. Errors, such
-   as a missing horse or an unpaired portal, block solving.
-4. **Solve:** `startSolve` (`src/solver/client.ts`) builds the model (`src/solver/model.ts`) and runs it in
-   a Web Worker (`src/solver/highs.worker.ts`) with HiGHS, streaming progress. Cancel terminates the worker.
-5. **Verify:** `finishSolve` (`src/solver/pipeline.ts`) decodes the walls, prunes any that don't matter, and
-   re-checks the pen with an independent flood fill (`src/core/evaluate.ts`). A pen that leaks is an error,
-   never a result.
-6. **Render:** `renderResults` draws the board, walls, and pen (`src/legacy/render.js`).
+1. **Input** (`src/app/InputPanel.tsx`): drop, choose, or paste a screenshot, or start a blank board.
+2. **Recognize** (`src/app/recognize.ts`): the legacy recognizer (`src/legacy/recognizer.js`) detects the
+   grid and classifies tiles; `src/legacy/toBoard.ts` converts its output into a `Board`.
+3. **Edit** (`src/editor/`): the user fixes tiles. Operations are pure functions in `state.ts` (paint,
+   resize, undo/redo history); `Editor.tsx` handles tools, pointer and keyboard input, and the screenshot
+   comparison overlay.
+4. **Validate** (`src/core/validate.ts`): problems are listed and outlined on the board. Errors, such as a
+   missing horse or an unpaired portal, block solving.
+5. **Solve** (`src/app/SolvePanel.tsx` → `src/solver/client.ts`): builds the model (`src/solver/model.ts`)
+   and runs it in a Web Worker (`src/solver/highs.worker.ts`) with HiGHS, streaming progress. Cancel
+   terminates the worker.
+6. **Verify** (`src/solver/pipeline.ts`): decodes the walls, prunes any that don't matter, and re-checks the
+   pen with an independent flood fill (`src/core/evaluate.ts`). A pen that leaks is an error, never a result.
+7. **Render** (`src/render/boardCanvas.ts`): draws the board, the pen and walls, highlighted problems, the
+   hovered tile and its portal partner, and the screenshot overlay.
 
 ## Core model (`src/core/`)
 
@@ -27,6 +31,9 @@ the solver, runs in the browser.
 - `scoring.ts`: each enclosed tile scores 1, plus cherry +3, golden apple +10, bee −5.
 - `evaluate.ts`: plays a set of walls out on the board and scores the result.
 - `validate.ts`: board checks with user-facing messages.
+- `portals.ts`: the 8 portal colors (ids, labels, display colors).
+- Fixture format (`boardToFixture` / `boardFromFixture`): text rows plus a legend mapping portal letters to
+  color ids. The editor's "Copy board as text" produces it, for labeling test boards.
 
 ## The MIP (`src/solver/model.ts`)
 
@@ -56,13 +63,11 @@ runs the same model, HiGHS runner, and pipeline as the browser worker.
 ```
 index.html                   Vite entry
 src/main.tsx                 mounts <App/>
-src/app/App.tsx              page markup (Preact)
-src/app/legacyController.js  UI wiring from the original project
-src/core/                    board model, scoring, evaluation, validation
+src/app/                     App shell, input panel, solve panel, screenshot recognition wrapper
+src/editor/                  editor operations (state.ts) and the Editor component
+src/render/                  canvas renderer for boards
+src/core/                    board model, portals, scoring, evaluation, validation
 src/solver/                  MIP model, HiGHS runner, worker, client, pipeline
-src/legacy/                  original recognizer and renderer, plus the Board adapter
+src/legacy/                  original recognizer and its Board adapter (replaced in Phase 3)
 tests/                       Vitest suites and fixture screenshots
 ```
-
-`src/legacy/` and `src/app/legacyController.js` come from the original project with minimal changes. The
-roadmap replaces them in stages: map editor, recognizer, and UI.

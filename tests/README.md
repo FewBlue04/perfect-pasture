@@ -11,6 +11,7 @@ npm run test:watch  # re-run on change
 - `tests/fixtures/maps/`: real boards with their wall limits (`manifest.json`). Hand-labeled grids are added
   in the recognizer phase.
 - `tests/core/`: board model, scoring, evaluation, and validation.
+- `tests/editor/`: editor operations (painting, resizing, undo/redo) and the fixture text format.
 - `tests/solver/`: solver rules, and a cross-check against brute force on 200 random boards.
 - `tests/helpers/solve.ts` runs the same model, HiGHS runner, and pipeline as the browser worker;
   `bruteForce.ts` is the independent referee.

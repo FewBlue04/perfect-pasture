@@ -1,4 +1,5 @@
 import { horseIndex, isEdge, pointOf, portalGroups, type Board, type Point } from "./board";
+import { portalLabel } from "./portals";
 
 export interface BoardIssue {
   /** Errors block solving; warnings are shown but don't. */
@@ -62,7 +63,7 @@ export function validateBoard(board: Board): BoardIssue[] {
     issues.push({
       severity: "error",
       code: "portal-unpaired",
-      message: `The ${color} portal has ${group.length} tile${group.length === 1 ? "" : "s"}; portals come in pairs.`,
+      message: `The ${portalLabel(color)} portal has ${group.length} tile${group.length === 1 ? "" : "s"}; portals come in pairs.`,
       cells: group.map((i) => pointOf(board, i)),
     });
   }
