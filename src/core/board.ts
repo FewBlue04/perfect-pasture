@@ -31,6 +31,12 @@ export interface Board {
   origin?: Point;
 }
 
+/**
+ * Largest board side, in tiles, that the app handles: the screenshot reader looks for grids up to this size
+ * and the editor resizes up to it. Real puzzles so far are at most 29×29.
+ */
+export const MAX_BOARD_SIZE = 45;
+
 /** Index into `tiles` of the tile at `p`. */
 export const indexOf = (board: Board, p: Point): number => p.y * board.width + p.x;
 

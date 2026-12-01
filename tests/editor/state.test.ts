@@ -1,6 +1,6 @@
 // Editor operations: painting, portal colors, resizing, undo/redo, and which flagged tiles stay flagged.
 import { describe, expect, it } from "vitest";
-import { boardFromText, boardToText } from "../../src/core/board";
+import { MAX_BOARD_SIZE, boardFromText, boardToText } from "../../src/core/board";
 import { validateBoard } from "../../src/core/validate";
 import {
   applyTool,
@@ -89,6 +89,21 @@ describe("resizeBoard", () => {
 
   it("won't shrink below 3×3", () => {
     expect(resizeBoard(board, "top", -1)).toBe(board);
+  });
+
+  it("grows up to the largest board the reader accepts, and no further", () => {
+    const widest = blankBoard(MAX_BOARD_SIZE, 5);
+    expect(widest.width).toBe(MAX_BOARD_SIZE);
+    expect(resizeBoard(widest, "right", 1)).toBe(widest);
+    expect(resizeBoard(widest, "right", -1).width).toBe(MAX_BOARD_SIZE - 1);
+    expect(resizeBoard(widest, "bottom", 1).height).toBe(6);
+  });
+
+  it("can always shrink a board that is over the limit", () => {
+    const huge = { ...blankBoard(5, 5), width: MAX_BOARD_SIZE + 2 };
+    huge.tiles = Array.from({ length: huge.width * 5 }, () => ({ kind: "grass" as const }));
+    expect(resizeBoard(huge, "left", -1).width).toBe(MAX_BOARD_SIZE + 1);
+    expect(resizeBoard(huge, "bottom", -1).height).toBe(4);
   });
 });
 

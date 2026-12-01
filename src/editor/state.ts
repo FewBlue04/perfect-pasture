@@ -1,6 +1,14 @@
 // Editor operations as pure functions on immutable boards, so they are easy to test and to undo.
 
-import { inBounds, indexOf, portalGroups, type Board, type Point, type Tile } from "../core/board";
+import {
+  MAX_BOARD_SIZE,
+  inBounds,
+  indexOf,
+  portalGroups,
+  type Board,
+  type Point,
+  type Tile,
+} from "../core/board";
 import { PORTAL_COLORS } from "../core/portals";
 
 /** What a click on the board paints. */
@@ -17,9 +25,9 @@ export const TOOLS: { tool: Tool; label: string; key: string }[] = [
   { tool: "portal", label: "Portal", key: "p" },
 ];
 
-/** Board size limits for the editor, in tiles per side. */
+/** Board size limits for the editor, in tiles per side. The maximum matches what the reader accepts. */
 export const MIN_SIZE = 3;
-export const MAX_SIZE = 40;
+export const MAX_SIZE = MAX_BOARD_SIZE;
 
 /** A fresh all-grass board with the horse in the middle. */
 export function blankBoard(width: number, height: number): Board {
@@ -63,7 +71,9 @@ export function resizeBoard(board: Board, side: Side, delta: 1 | -1): Board {
   const vertical = side === "top" || side === "bottom";
   const width = board.width + (vertical ? 0 : delta);
   const height = board.height + (vertical ? delta : 0);
-  if (width < MIN_SIZE || height < MIN_SIZE || width > MAX_SIZE || height > MAX_SIZE) return board;
+  // Only the side being changed is checked, so a board outside the limits can still be brought back inside.
+  const size = vertical ? height : width;
+  if ((delta < 0 && size < MIN_SIZE) || (delta > 0 && size > MAX_SIZE)) return board;
 
   // Offset of old coordinates in the new board.
   const dx = side === "left" ? delta : 0;

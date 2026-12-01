@@ -9,6 +9,7 @@
 // well as the best, we take the finest. A grid twice as fine puts half its lines in the middle of tiles,
 // where there are no lines, which pulls its score down.
 
+import { MAX_BOARD_SIZE } from "../core/board";
 import { luminance, type RgbaImage } from "./image";
 
 /** The fitted tile grid. */
@@ -25,7 +26,7 @@ export interface GridFit {
 }
 
 const MIN_TILES = 5;
-const MAX_TILES = 45;
+const MAX_TILES = MAX_BOARD_SIZE;
 
 /** How "line-like" each pixel column (axis = "x") or row ("y") is. */
 function lineProfile(img: RgbaImage, axis: "x" | "y"): Float32Array {
