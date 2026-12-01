@@ -2,13 +2,13 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { portalGroups, type Board } from "../core/board";
 import { blockingIssues, type BoardIssue } from "../core/validate";
 import { SolveCancelled, startSolve, type SolveProgress } from "../solver/client";
-import type { SolveOutcome } from "../solver/pipeline";
+import type { SolvedOutcome } from "../solver/pipeline";
 
 interface Props {
   board: Board;
   issues: BoardIssue[];
   uncertainCount: number;
-  onSolved: (outcome: Extract<SolveOutcome, { kind: "solved" }>, maxWalls: number) => void;
+  onSolved: (outcome: SolvedOutcome, maxWalls: number) => void;
 }
 
 const load = (key: string, fallback: string) => {

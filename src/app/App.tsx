@@ -6,21 +6,22 @@ import { blankBoard, startHistory, type History } from "../editor/state";
 import { StaticBoard } from "../render/StaticBoard";
 import { SpriteIcon } from "../render/SpriteIcon";
 import { BOARD_COLORS } from "../render/sprites";
-import type { SolveOutcome } from "../solver/pipeline";
+import type { SolvedOutcome } from "../solver/pipeline";
 import { Landing } from "../ui/Landing";
 import { Legend } from "../ui/Legend";
 import { ResultCard } from "../ui/ResultCard";
 import { SolveCard } from "../ui/SolveCard";
-import { recognizeScreenshot, type Recognized } from "./recognize";
+import { recognizeScreenshot, type Recognized } from "./readScreenshot";
 
 type Stage = "upload" | "check" | "solved";
-type Solved = Extract<SolveOutcome, { kind: "solved" }>;
 
 export function App() {
   const [stage, setStage] = useState<Stage>("upload");
   const [history, setHistory] = useState<History | null>(null);
   const [screenshot, setScreenshot] = useState<Recognized | null>(null);
-  const [result, setResult] = useState<{ board: Board; outcome: Solved; maxWalls: number } | null>(null);
+  const [result, setResult] = useState<{ board: Board; outcome: SolvedOutcome; maxWalls: number } | null>(
+    null,
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [uncertainDismissed, setUncertainDismissed] = useState(false);

@@ -27,6 +27,9 @@ export type SolveOutcome =
   | { kind: "impossible"; reason: string }
   | { kind: "no-solution"; reason: string; seconds: number };
 
+/** A solve that produced a pen. */
+export type SolvedOutcome = Extract<SolveOutcome, { kind: "solved" }>;
+
 export function prepareSolve(board: Board, maxWalls: number): Prepared {
   const issues = blockingIssues(validateBoard(board));
   if (issues.length) return { kind: "invalid", issues };

@@ -1,8 +1,6 @@
 import { Fragment } from "preact";
 import { ITEM_BONUS, type Item } from "../core/scoring";
-import type { SolveOutcome } from "../solver/pipeline";
-
-type Solved = Extract<SolveOutcome, { kind: "solved" }>;
+import type { SolvedOutcome } from "../solver/pipeline";
 
 const ITEM_NAMES: Record<Item, [string, string]> = {
   cherry: ["cherry", "cherries"],
@@ -12,7 +10,7 @@ const ITEM_NAMES: Record<Item, [string, string]> = {
 
 const signed = (n: number) => (n < 0 ? `−${Math.abs(n)}` : `+${n}`);
 
-export function ResultCard({ outcome, maxWalls }: { outcome: Solved; maxWalls: number }) {
+export function ResultCard({ outcome, maxWalls }: { outcome: SolvedOutcome; maxWalls: number }) {
   const { breakdown } = outcome.evaluation;
   const items = (Object.keys(ITEM_BONUS) as Item[]).filter((k) => breakdown.items[k] > 0);
   return (

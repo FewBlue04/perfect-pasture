@@ -5,7 +5,7 @@ import type { BoardIssue } from "../core/validate";
 import { drawBoard, type ScreenshotOverlay } from "../render/boardCanvas";
 import { SpriteIcon } from "../render/SpriteIcon";
 import { BOARD_COLORS } from "../render/sprites";
-import { useFitCell } from "../render/StaticBoard";
+import { useFitCell } from "../render/useFitCell";
 import {
   TOOLS,
   applyTool,

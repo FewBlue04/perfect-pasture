@@ -12,9 +12,11 @@
 // We measure the fraction of each color family inside the tile (ignoring the outer 10% where grid lines and
 // neighbors bleed in), plus the shape of the vivid pixels, then decide with a short list of rules.
 
+import type { TileKind } from "../core/board";
 import type { RgbaImage } from "./image";
 
-export type CellKind = "grass" | "water" | "cherry" | "apple" | "bee" | "portal";
+/** What a tile looks like. The horse is found separately (see index.ts); its tile reads as grass. */
+export type CellKind = TileKind;
 
 export interface CellFeatures {
   water: number;
