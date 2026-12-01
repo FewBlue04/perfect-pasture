@@ -9,5 +9,7 @@ export default tseslint.config(
   // The app runs in the browser (and the solver in a Web Worker).
   { files: ["src/**"], languageOptions: { globals: { ...globals.browser, ...globals.worker } } },
   // Tests and tooling run in Node.
-  { files: ["tests/**", "*.config.{js,ts}"], languageOptions: { globals: globals.node } },
+  { files: ["tests/**", "scripts/**", "*.config.{js,ts}"], languageOptions: { globals: globals.node } },
+  // The docs renderer page runs in the browser (see scripts/docs-images.mjs).
+  { files: ["scripts/docs-render.js"], languageOptions: { globals: globals.browser } },
 );

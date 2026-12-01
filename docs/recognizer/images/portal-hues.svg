@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="300" viewBox="0 0 920 300" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, sans-serif">
+<title id="t">Measured portal hues</title>
+<desc id="d">Hue of each of the 56 portals in the test screenshots, plotted against the 9 palette hues with a 10-degree band around each.</desc>
+<rect width="920" height="300" fill="#ffffff"/>
+<text x="40" y="24" font-size="16" fill="#191919" text-anchor="start" font-weight="600">Measured portal hues (56 portals) vs. the game's 9 portal colors</text>
+<text x="40" y="44" font-size="13" fill="#666666" text-anchor="start" font-weight="400">Bands: ±10° around each palette hue; a portal outside its band is flagged. Every measured portal lands within 2.3°.</text>
+<rect x="833.3" y="100" width="46.7" height="100" fill="#c24d61" fill-opacity="0.16"/>
+<line x1="856.7" x2="856.7" y1="100" y2="200" stroke="#c24d61" stroke-width="2"/>
+<text x="856.7" y="218" font-size="11" fill="#191919" text-anchor="middle" font-weight="400">red</text>
+<text x="856.7" y="234" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">350°</text>
+<rect x="72.7" y="100" width="46.7" height="100" fill="#d28350" fill-opacity="0.16"/>
+<line x1="96" x2="96" y1="100" y2="200" stroke="#d28350" stroke-width="2"/>
+<text x="96" y="218" font-size="11" fill="#191919" text-anchor="middle" font-weight="400">orange</text>
+<text x="96" y="234" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">24°</text>
+<rect x="156.7" y="100" width="46.7" height="100" fill="#dbdb5b" fill-opacity="0.16"/>
+<line x1="180" x2="180" y1="100" y2="200" stroke="#dbdb5b" stroke-width="2"/>
+<text x="180" y="218" font-size="11" fill="#191919" text-anchor="middle" font-weight="400">yellow</text>
+<text x="180" y="234" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">60°</text>
+<rect x="233.7" y="100" width="46.7" height="100" fill="#97dd5f" fill-opacity="0.16"/>
+<line x1="257" x2="257" y1="100" y2="200" stroke="#97dd5f" stroke-width="2"/>
+<text x="257" y="218" font-size="11" fill="#191919" text-anchor="middle" font-weight="400">lime</text>
+<text x="257" y="234" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">93°</text>
+<rect x="294.3" y="100" width="46.7" height="100" fill="#70d96e" fill-opacity="0.16"/>
+<line x1="317.7" x2="317.7" y1="100" y2="200" stroke="#70d96e" stroke-width="2"/>
+<text x="317.7" y="218" font-size="11" fill="#191919" text-anchor="middle" font-weight="400">green</text>
+<text x="317.7" y="234" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">119°</text>
+<rect x="488" y="100" width="46.7" height="100" fill="#5daad7" fill-opacity="0.16"/>
+<line x1="511.3" x2="511.3" y1="100" y2="200" stroke="#5daad7" stroke-width="2"/>
+<text x="511.3" y="218" font-size="11" fill="#191919" text-anchor="middle" font-weight="400">light blue</text>
+<text x="511.3" y="234" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">202°</text>
+<rect x="567.3" y="100" width="46.7" height="100" fill="#646de2" fill-opacity="0.16"/>
+<line x1="590.7" x2="590.7" y1="100" y2="200" stroke="#646de2" stroke-width="2"/>
+<text x="590.7" y="218" font-size="11" fill="#191919" text-anchor="middle" font-weight="400">dark blue</text>
+<text x="590.7" y="234" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">236°</text>
+<rect x="642" y="100" width="46.7" height="100" fill="#a166e3" fill-opacity="0.16"/>
+<line x1="665.3" x2="665.3" y1="100" y2="200" stroke="#a166e3" stroke-width="2"/>
+<text x="665.3" y="218" font-size="11" fill="#191919" text-anchor="middle" font-weight="400">purple</text>
+<text x="665.3" y="234" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">268°</text>
+<rect x="730.7" y="100" width="46.7" height="100" fill="#cb49bf" fill-opacity="0.16"/>
+<line x1="754" x2="754" y1="100" y2="200" stroke="#cb49bf" stroke-width="2"/>
+<text x="754" y="218" font-size="11" fill="#191919" text-anchor="middle" font-weight="400">pink</text>
+<text x="754" y="234" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">306°</text>
+<line x1="40" x2="880" y1="200" y2="200" stroke="#bdbdbd"/>
+<circle cx="590.1" cy="110" r="4" fill="#646de2" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="510.9" cy="110" r="4" fill="#5daad7" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="590" cy="119" r="4" fill="#646de2" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="510.4" cy="119" r="4" fill="#5daad7" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="665.4" cy="110" r="4" fill="#a166e3" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="590" cy="128" r="4" fill="#646de2" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="665.4" cy="119" r="4" fill="#a166e3" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="510.9" cy="128" r="4" fill="#5daad7" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="510.8" cy="137" r="4" fill="#5daad7" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="589.8" cy="137" r="4" fill="#646de2" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="510.8" cy="146" r="4" fill="#5daad7" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="752.1" cy="110" r="4" fill="#cb49bf" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="752.1" cy="119" r="4" fill="#cb49bf" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="851.5" cy="110" r="4" fill="#c24d61" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="590" cy="146" r="4" fill="#646de2" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="665.4" cy="128" r="4" fill="#a166e3" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="665.4" cy="137" r="4" fill="#a166e3" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="510.8" cy="155" r="4" fill="#5daad7" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="95.1" cy="110" r="4" fill="#d28350" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="851.5" cy="119" r="4" fill="#c24d61" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="589.9" cy="155" r="4" fill="#646de2" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="95.4" cy="119" r="4" fill="#d28350" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="510.7" cy="164" r="4" fill="#5daad7" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="179.8" cy="110" r="4" fill="#dbdb5b" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="589.8" cy="164" r="4" fill="#646de2" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="95.8" cy="128" r="4" fill="#d28350" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="589.8" cy="173" r="4" fill="#646de2" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="179.9" cy="119" r="4" fill="#dbdb5b" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="851.4" cy="128" r="4" fill="#c24d61" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="510" cy="173" r="4" fill="#5daad7" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="752.1" cy="128" r="4" fill="#cb49bf" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="95.2" cy="137" r="4" fill="#d28350" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="257.2" cy="110" r="4" fill="#97dd5f" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="665.5" cy="146" r="4" fill="#a166e3" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="851.3" cy="137" r="4" fill="#c24d61" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="665.4" cy="155" r="4" fill="#a166e3" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="257.3" cy="119" r="4" fill="#97dd5f" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="752" cy="137" r="4" fill="#cb49bf" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="179.9" cy="128" r="4" fill="#dbdb5b" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="257.2" cy="128" r="4" fill="#97dd5f" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="321.7" cy="110" r="4" fill="#70d96e" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="179.9" cy="137" r="4" fill="#dbdb5b" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="257.2" cy="137" r="4" fill="#97dd5f" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="321.5" cy="119" r="4" fill="#70d96e" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="511.4" cy="182" r="4" fill="#5daad7" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="590.2" cy="182" r="4" fill="#646de2" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="665.8" cy="164" r="4" fill="#a166e3" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="752.3" cy="146" r="4" fill="#cb49bf" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="851.5" cy="146" r="4" fill="#c24d61" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="95.3" cy="146" r="4" fill="#d28350" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="511.3" cy="191" r="4" fill="#5daad7" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="590.2" cy="191" r="4" fill="#646de2" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="665.8" cy="173" r="4" fill="#a166e3" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="752.4" cy="155" r="4" fill="#cb49bf" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="851.4" cy="155" r="4" fill="#c24d61" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="95.4" cy="155" r="4" fill="#d28350" stroke="#ffffff" stroke-width="1.5"/>
+<text x="40" y="286" font-size="12" fill="#666666" text-anchor="start" font-weight="400">Hue, 0–360°. Lime and green are the closest pair: 26° apart.</text>
+</svg>

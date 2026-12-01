@@ -29,7 +29,7 @@ const MIN_TILES = 5;
 const MAX_TILES = MAX_BOARD_SIZE;
 
 /** How "line-like" each pixel column (axis = "x") or row ("y") is. */
-function lineProfile(img: RgbaImage, axis: "x" | "y"): Float32Array {
+export function lineProfile(img: RgbaImage, axis: "x" | "y"): Float32Array {
   const L = luminance(img);
   const { width: w, height: h } = img;
   const n = axis === "x" ? w : h;
@@ -73,7 +73,7 @@ function combScore(profile: Float32Array, start: number, period: number, count: 
 }
 
 /** Best (start, period) for `count` tiles along one axis of length `length`, near an even split. */
-function fitAxis(profile: Float32Array, length: number, count: number) {
+export function fitAxis(profile: Float32Array, length: number, count: number) {
   const nominal = length / count;
   let best = { score: -1, start: 0, period: nominal };
   // Try tile sizes within ±3% of an even split (the board may not fill the image exactly).

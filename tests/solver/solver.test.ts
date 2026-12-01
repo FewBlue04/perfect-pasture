@@ -1,10 +1,11 @@
 // The solver end to end (model, HiGHS, pipeline): game rules on hand-made boards, then exact agreement with
 // brute force on 200 random boards.
 import { describe, expect, it } from "vitest";
-import { boardFromText, boardToText, indexOf, type Board, type Tile } from "../../src/core/board";
+import { boardFromText, boardToText, indexOf, type Board } from "../../src/core/board";
 import { evaluate } from "../../src/core/evaluate";
 import type { SolveOutcome } from "../../src/solver/pipeline";
 import { bruteForceBest } from "../helpers/bruteForce";
+import { maxWallsFor, randomBoard, RANDOM_BOARD_COUNT } from "../helpers/randomBoard";
 import { wallPlacementErrors } from "../helpers/referee";
 import { solveBoard } from "../helpers/solve";
 
@@ -93,45 +94,7 @@ describe("solver: rules", () => {
 });
 
 describe("solver: matches brute force on random boards", () => {
-  // Deterministic PRNG so failures are reproducible.
-  function rng(seed: number) {
-    return () => {
-      seed = (seed * 1664525 + 1013904223) >>> 0;
-      return seed / 2 ** 32;
-    };
-  }
-
-  function randomBoard(seed: number): Board {
-    const rand = rng(seed);
-    const width = 5 + Math.floor(rand() * 2);
-    const height = 5 + Math.floor(rand() * 2);
-    const tiles: Tile[] = [];
-    for (let i = 0; i < width * height; i++) {
-      const x = i % width;
-      const y = Math.floor(i / width);
-      const edge = x === 0 || y === 0 || x === width - 1 || y === height - 1;
-      const r = rand();
-      // Like real maps: a mostly-water border with a few gaps, and a varied interior.
-      if (edge) tiles.push({ kind: r < 0.85 ? "water" : r < 0.88 ? "cherry" : "grass" });
-      else
-        tiles.push({
-          kind: r < 0.2 ? "water" : r < 0.28 ? "cherry" : r < 0.33 ? "apple" : r < 0.43 ? "bee" : "grass",
-        });
-    }
-    // Optional portal pair somewhere.
-    if (rand() < 0.5) {
-      tiles[Math.floor(rand() * tiles.length)] = { kind: "portal", portal: "x" };
-      tiles[Math.floor(rand() * tiles.length)] = { kind: "portal", portal: "x" };
-    }
-    // Horse on an interior tile.
-    const hx = 1 + Math.floor(rand() * (width - 2));
-    const hy = 1 + Math.floor(rand() * (height - 2));
-    tiles[hy * width + hx] = { kind: "grass" };
-    return { width, height, tiles, horse: { x: hx, y: hy } };
-  }
-
-  const cases = Array.from({ length: 200 }, (_, i) => i + 1);
-  const maxWallsFor = (seed: number) => seed % 6; // 0..5
+  const cases = Array.from({ length: RANDOM_BOARD_COUNT }, (_, i) => i + 1);
   // Each seed is solved once and shared, so the summary test below also works when run on its own.
   const solved = new Map<number, Promise<SolveOutcome>>();
   const solveSeed = (seed: number) => {

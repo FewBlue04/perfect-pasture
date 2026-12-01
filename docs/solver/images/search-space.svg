@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="432" viewBox="0 0 920 432" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, sans-serif">
+<title id="t">Wall placements per puzzle</title>
+<desc id="d">Number of ways to place up to the allowed number of walls on reachable grass, for each of the 12 real puzzles, on a log scale.</desc>
+<rect width="920" height="432" fill="#ffffff"/>
+<text x="24" y="24" font-size="16" fill="#191919" text-anchor="start" font-weight="600">Ways to place the walls in each real puzzle</text>
+<text x="24" y="44" font-size="13" fill="#666666" text-anchor="start" font-weight="400">Every set of up to k walls on tiles the horse can reach. Log scale: each gridline is 100,000× the last.</text>
+<line x1="210" x2="210" y1="64" y2="382" stroke="#e6e6e6"/><text x="210" y="402" font-size="11" fill="#666666" text-anchor="middle">1</text>
+<line x1="308.3" x2="308.3" y1="64" y2="382" stroke="#e6e6e6"/><text x="308.3" y="402" font-size="11" fill="#666666" text-anchor="middle">10<tspan dy="-6" font-size="0.75em">5</tspan><tspan dy="6"></tspan></text>
+<line x1="406.7" x2="406.7" y1="64" y2="382" stroke="#e6e6e6"/><text x="406.7" y="402" font-size="11" fill="#666666" text-anchor="middle">10<tspan dy="-6" font-size="0.75em">10</tspan><tspan dy="6"></tspan></text>
+<line x1="505" x2="505" y1="64" y2="382" stroke="#e6e6e6"/><text x="505" y="402" font-size="11" fill="#666666" text-anchor="middle">10<tspan dy="-6" font-size="0.75em">15</tspan><tspan dy="6"></tspan></text>
+<line x1="603.3" x2="603.3" y1="64" y2="382" stroke="#e6e6e6"/><text x="603.3" y="402" font-size="11" fill="#666666" text-anchor="middle">10<tspan dy="-6" font-size="0.75em">20</tspan><tspan dy="6"></tspan></text>
+<line x1="701.7" x2="701.7" y1="64" y2="382" stroke="#e6e6e6"/><text x="701.7" y="402" font-size="11" fill="#666666" text-anchor="middle">10<tspan dy="-6" font-size="0.75em">25</tspan><tspan dy="6"></tspan></text>
+<line x1="800" x2="800" y1="64" y2="382" stroke="#e6e6e6"/><text x="800" y="402" font-size="11" fill="#666666" text-anchor="middle">10<tspan dy="-6" font-size="0.75em">30</tspan><tspan dy="6"></tspan></text>
+<text x="200" y="85" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Day 330</text>
+<path d="M210,75h134.7q3,0 3,3v8q0,3 -3,3h-134.7Z" fill="#257de0"/>
+<text x="355.7" y="87" font-size="11" fill="#666666" text-anchor="start">≈ 10<tspan dy="-6" font-size="0.75em">7.0</tspan><tspan dy="6"></tspan> (k = 6)</text>
+<text x="200" y="111" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Day 275 (Aura)</text>
+<path d="M210,101h219.2q3,0 3,3v8q0,3 -3,3h-219.2Z" fill="#257de0"/>
+<text x="440.2" y="113" font-size="11" fill="#666666" text-anchor="start">≈ 10<tspan dy="-6" font-size="0.75em">11.3</tspan><tspan dy="6"></tspan> (k = 10)</text>
+<text x="200" y="137" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Day 334</text>
+<path d="M210,127h238.9q3,0 3,3v8q0,3 -3,3h-238.9Z" fill="#257de0"/>
+<text x="459.9" y="139" font-size="11" fill="#666666" text-anchor="start">≈ 10<tspan dy="-6" font-size="0.75em">12.3</tspan><tspan dy="6"></tspan> (k = 8)</text>
+<text x="200" y="163" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Day 333</text>
+<path d="M210,153h266.4q3,0 3,3v8q0,3 -3,3h-266.4Z" fill="#257de0"/>
+<text x="487.4" y="165" font-size="11" fill="#666666" text-anchor="start">≈ 10<tspan dy="-6" font-size="0.75em">13.7</tspan><tspan dy="6"></tspan> (k = 10)</text>
+<text x="200" y="189" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Day 332</text>
+<path d="M210,179h329.4q3,0 3,3v8q0,3 -3,3h-329.4Z" fill="#257de0"/>
+<text x="550.4" y="191" font-size="11" fill="#666666" text-anchor="start">≈ 10<tspan dy="-6" font-size="0.75em">16.9</tspan><tspan dy="6"></tspan> (k = 12)</text>
+<text x="200" y="215" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Day 317 (Pointillism)</text>
+<path d="M210,205h345.1q3,0 3,3v8q0,3 -3,3h-345.1Z" fill="#257de0"/>
+<text x="566.1" y="217" font-size="11" fill="#666666" text-anchor="start">≈ 10<tspan dy="-6" font-size="0.75em">17.7</tspan><tspan dy="6"></tspan> (k = 13)</text>
+<text x="200" y="241" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Day 281 (Corner case)</text>
+<path d="M210,231h374.6q3,0 3,3v8q0,3 -3,3h-374.6Z" fill="#257de0"/>
+<text x="595.6" y="243" font-size="11" fill="#666666" text-anchor="start">≈ 10<tspan dy="-6" font-size="0.75em">19.2</tspan><tspan dy="6"></tspan> (k = 13)</text>
+<text x="200" y="267" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Day 336</text>
+<path d="M210,257h417.9q3,0 3,3v8q0,3 -3,3h-417.9Z" fill="#257de0"/>
+<text x="638.9" y="269" font-size="11" fill="#666666" text-anchor="start">≈ 10<tspan dy="-6" font-size="0.75em">21.4</tspan><tspan dy="6"></tspan> (k = 13)</text>
+<text x="200" y="293" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Day 259</text>
+<path d="M210,283h437.5q3,0 3,3v8q0,3 -3,3h-437.5Z" fill="#257de0"/>
+<text x="658.5" y="295" font-size="11" fill="#666666" text-anchor="start">≈ 10<tspan dy="-6" font-size="0.75em">22.4</tspan><tspan dy="6"></tspan> (k = 16)</text>
+<text x="200" y="319" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Community pick (Gridlock)</text>
+<path d="M210,309h484.7q3,0 3,3v8q0,3 -3,3h-484.7Z" fill="#257de0"/>
+<text x="705.7" y="321" font-size="11" fill="#666666" text-anchor="start">≈ 10<tspan dy="-6" font-size="0.75em">24.8</tspan><tspan dy="6"></tspan> (k = 14)</text>
+<text x="200" y="345" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Day 335</text>
+<path d="M210,335h506.4q3,0 3,3v8q0,3 -3,3h-506.4Z" fill="#257de0"/>
+<text x="727.4" y="347" font-size="11" fill="#666666" text-anchor="start">≈ 10<tspan dy="-6" font-size="0.75em">25.9</tspan><tspan dy="6"></tspan> (k = 19)</text>
+<text x="200" y="371" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Weekly 19</text>
+<path d="M210,361h518.2q3,0 3,3v8q0,3 -3,3h-518.2Z" fill="#257de0"/>
+<text x="739.2" y="373" font-size="11" fill="#666666" text-anchor="start">≈ 10<tspan dy="-6" font-size="0.75em">26.5</tspan><tspan dy="6"></tspan> (k = 14)</text>
+<line x1="210" x2="210" y1="64" y2="382" stroke="#bdbdbd"/>
+</svg>
