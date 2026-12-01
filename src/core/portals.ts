@@ -2,7 +2,7 @@
 // with the same id are a pair. Ids outside the palette (e.g. "orange-2" when the recognizer finds two orange
 // pairs) are allowed and shown with their base color.
 //
-// Colors were measured from the game (tests/fixtures/portal-colors.png): the average of each portal's body
+// Colors were measured from the game (tests/fixtures/portal2.png): the average of each portal's body
 // pixels. The closest pair is lime (93°) and green (119°).
 
 export interface PortalColor {

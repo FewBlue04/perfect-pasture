@@ -1,6 +1,6 @@
 {
   "$comment": "Reference board supplied by Matthew Dietsch, 2026-12-01: one pair of each of the 9 portal colors. Not a real puzzle. Expected pair positions are (x, y) tile coordinates.",
-  "file": "portal-colors.png",
+  "file": "portal2.png",
   "width": 12,
   "height": 12,
   "horse": { "x": 6, "y": 6 },

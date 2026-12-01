@@ -24,6 +24,8 @@ export interface DrawOptions {
   cell: number;
   solution?: { walls: Point[]; pen: Set<number> } | null;
   highlight?: Point[];
+  /** Tiles the recognizer wasn't sure about (amber dashed outline). */
+  uncertain?: Point[];
   hover?: Point | null;
   overlay?: ScreenshotOverlay | null;
 }
@@ -93,6 +95,10 @@ export function drawBoard(canvas: HTMLCanvasElement, opts: DrawOptions) {
 
   if (opts.overlay && opts.overlay.opacity > 0) drawOverlay(ctx, opts.overlay, cell, w, h);
 
+  ctx.save();
+  ctx.setLineDash([5, 4]);
+  for (const p of opts.uncertain ?? []) strokeTile(ctx, p, cell, "#ffb000", 3);
+  ctx.restore();
   for (const p of opts.highlight ?? []) strokeTile(ctx, p, cell, "#ff4d4d", 3);
 
   if (opts.hover) {

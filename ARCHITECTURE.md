@@ -6,8 +6,10 @@ the solver, runs in the browser.
 ## Data flow
 
 1. **Input** (`src/app/InputPanel.tsx`): drop, choose, or paste a screenshot, or start a blank board.
-2. **Recognize** (`src/app/recognize.ts`): the legacy recognizer (`src/legacy/recognizer.js`) detects the
-   grid and classifies tiles; `src/legacy/toBoard.ts` converts its output into a `Board`.
+2. **Recognize** (`src/recognize/`, called from `src/app/recognize.ts`): `grid.ts` fits the tile grid
+   from the game's grid lines; `classify.ts` measures each tile's color mix and shape and decides its kind;
+   `index.ts` assigns portal colors (nearest of the 9 measured colors), picks the horse (most white), and
+   flags uncertain tiles, which the editor outlines in amber.
 3. **Edit** (`src/editor/`): the user fixes tiles. Operations are pure functions in `state.ts` (paint,
    resize, undo/redo history); `Editor.tsx` handles tools, pointer and keyboard input, and the screenshot
    comparison overlay.
@@ -53,6 +55,11 @@ reason the solver stops once the absolute gap is below 0.49: that already proves
 
 ## Testing
 
+`tests/recognize/` checks the reader on 12 real puzzles: the exact board (`tests/fixtures/maps/expected/`),
+no uncertain tiles, and the game's optimal score after solving. Every map must also read identically at 75%
+and 50% size and after JPEG compression. The original project's screenshots and their distorted variants are
+kept as further regression tests.
+
 `tests/solver/` cross-checks the solver against brute force (every set of at most _k_ walls) on 200
 random boards with water, items, and portals, and checks every answer: walls only on grass, within the
 budget, no escape, score re-computed independently, and no wall that could be removed. `tests/helpers/solve.ts`
@@ -68,6 +75,6 @@ src/editor/                  editor operations (state.ts) and the Editor compone
 src/render/                  canvas renderer for boards
 src/core/                    board model, portals, scoring, evaluation, validation
 src/solver/                  MIP model, HiGHS runner, worker, client, pipeline
-src/legacy/                  original recognizer and its Board adapter (replaced in Phase 3)
+src/recognize/               screenshot reader: grid fitting, tile classification, board assembly
 tests/                       Vitest suites and fixture screenshots
 ```

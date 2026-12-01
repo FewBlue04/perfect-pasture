@@ -2,6 +2,3 @@ dist
 vendor
 package-lock.json
 tests/fixtures
-# Legacy code ported verbatim from the original project; reformatting it would hide its history.
-# It is replaced in Phase 3.
-src/legacy/recognizer.js

@@ -24,6 +24,9 @@ export interface EditorProps {
   solution: { walls: Point[]; pen: Set<number> } | null;
   /** Screenshot the board was read from, for the comparison overlay. */
   screenshot: Omit<ScreenshotOverlay, "colOffset" | "rowOffset" | "opacity"> | null;
+  /** Tiles the recognizer wasn't sure about and the user hasn't changed yet. */
+  uncertain: Point[];
+  onDismissUncertain: () => void;
 }
 
 const TOOL_ICONS: Record<Tool, string> = {
@@ -36,7 +39,15 @@ const TOOL_ICONS: Record<Tool, string> = {
   portal: "🌀",
 };
 
-export function Editor({ history, onChange, issues, solution, screenshot }: EditorProps) {
+export function Editor({
+  history,
+  onChange,
+  issues,
+  solution,
+  screenshot,
+  uncertain,
+  onDismissUncertain,
+}: EditorProps) {
   const board = history.board;
   const [tool, setTool] = useState<Tool>("water");
   const [portalColor, setPortalColor] = useState(PORTAL_COLORS[0].id);
@@ -79,6 +90,7 @@ export function Editor({ history, onChange, issues, solution, screenshot }: Edit
       cell,
       solution,
       highlight,
+      uncertain,
       hover,
       overlay:
         screenshot && overlayOpacity > 0
@@ -240,6 +252,18 @@ export function Editor({ history, onChange, issues, solution, screenshot }: Edit
             </button>
           ))}
           <span class="hint">Press P again to change color.</span>
+        </div>
+      )}
+
+      {uncertain.length > 0 && (
+        <div class="uncertain-note">
+          <span>
+            {uncertain.length} tile{uncertain.length === 1 ? "" : "s"} outlined in amber may be misread. Check{" "}
+            {uncertain.length === 1 ? "it" : "them"} against your screenshot.
+          </span>
+          <button class="link-button" onClick={onDismissUncertain}>
+            Looks right
+          </button>
         </div>
       )}
 

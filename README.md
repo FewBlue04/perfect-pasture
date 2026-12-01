@@ -38,10 +38,22 @@ Keyboard: G grass, W water, H horse, C cherry, A apple, B bee, P portal (press a
 
 ## How it works
 
-**Reading the screenshot.** The recognizer finds the tile grid from the regular spacing of the grid lines,
-then classifies each tile as grass, water, horse, cherry, or portal by color, and pairs portals by color.
-It doesn't recognize golden apples or bees yet, and works best on screenshots cropped to the board; a new
-recognizer is on the roadmap.
+**Reading the screenshot.** The game is pixel art with a small, fixed palette, so the reader works from
+measured colors rather than machine learning:
+
+1. **Grid.** The game draws a thin, slightly lighter line between tiles. The reader measures how line-like
+   every pixel column and row is, then fits an evenly spaced grid of square tiles, picking the finest grid
+   that clearly stands out from random fits (a grid twice as coarse also lands on real lines).
+2. **Tiles.** Each tile is classified by its mix of colors and the shape of its brightest part: navy water,
+   a white horse, dark-red cherries (wide), a round gold apple, bees (cyan wings and black stripes), and
+   portals (tall vivid ovals). The game's translucent wall preview under the mouse pointer reads as grass.
+3. **Portal colors.** Each portal takes the nearest of the game's 9 portal colors, measured from real
+   screenshots; the closest pair, lime and green, is 26° of hue apart.
+4. **Checks.** Exactly one horse; portals in pairs; any tile with weak evidence is outlined in amber in the
+   editor for you to double-check.
+
+It's tested on 12 real puzzles: each one is read and then solved to exactly the optimal score the game
+reports, and still reads identically at half size and after JPEG compression.
 
 **Finding the best pen.** The puzzle is solved exactly as a mixed-integer linear program (MILP) with
 [HiGHS](https://highs.dev), compiled to WebAssembly and running in a Web Worker so the page stays
@@ -80,15 +92,14 @@ Every push to `main` is tested and deployed to GitHub Pages.
 
 ## Roadmap
 
-- **New recognizer:** works on full phone and desktop screenshots, tells all tile types and portal colors
-  apart, and flags any tile it isn't sure about.
 - **Redesigned interface:** walls drawn over your own screenshot, a score breakdown, shareable links,
   and a mobile-first layout.
 
 Later:
 
 - Recognize walls already placed in the game, so mid-game screenshots work.
-- Full, uncropped phone and desktop screenshots with the game's interface around the board.
+- Full, uncropped phone and desktop screenshots with the game's interface around the board (today the
+  reader expects a screenshot cropped to the board).
 - Other edge cases in screenshots as they come up.
 
 ## Credits
@@ -118,6 +129,10 @@ Changes so far in Perfect Pasture:
 - Added a map editor: paint any tile, place the horse, pick portal colors with pair numbers, resize the
   board, undo and redo, compare against the screenshot with an overlay, see problems highlighted live, or
   build a board from scratch. Replaced the original UI wiring with Preact components.
+- Rewrote the screenshot reader: grid-line fitting that no longer doubles the grid, golden apples and bees,
+  all 9 portal colors (including telling lime from green), the game's wall-preview cursor, and confidence
+  flags. All 12 real puzzles in the test suite now solve to the game's optimal score straight from the
+  screenshot (the original reader managed 2).
 
 Perfect Pasture is an unofficial fan project and is not affiliated with enclose.horse. All credit for
 the game goes to its creator.

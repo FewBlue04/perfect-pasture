@@ -24,7 +24,7 @@ describe("portal palette", () => {
   });
 
   it("maps hues measured in real screenshots to the right color", () => {
-    // From tests/fixtures/portal-colors.png and maps/weekly-19.png (lime there, not mint green).
+    // From tests/fixtures/portal2.png and maps/weekly-19.png (lime there, not mint green).
     const measured: [number, string][] = [
       [60, "yellow"],
       [62, "yellow"],

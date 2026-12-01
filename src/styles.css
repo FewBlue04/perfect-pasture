@@ -519,3 +519,18 @@ input[type="number"]:focus {
   background: rgba(176, 122, 62, 0.2);
   color: #e8c08a;
 }
+
+.uncertain-note {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  border: 1px dashed var(--warn);
+  background: rgba(255, 176, 0, 0.08);
+  color: var(--warn);
+  font-size: 0.78rem;
+}

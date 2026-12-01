@@ -12,6 +12,7 @@ export function App() {
   const [result, setResult] = useState<SolveResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [uncertainDismissed, setUncertainDismissed] = useState(false);
 
   const onImage = useCallback(async (file: File) => {
     setBusy(true);
@@ -24,6 +25,7 @@ export function App() {
       });
       setHistory(startHistory(recognized.board));
       setResult(null);
+      setUncertainDismissed(false);
     } catch (e) {
       setError(e instanceof Error ? e.message : "That screenshot couldn't be read.");
     } finally {
@@ -40,6 +42,20 @@ export function App() {
 
   const board = history?.board ?? null;
   const issues = useMemo(() => (board ? validateBoard(board) : []), [board]);
+  // A flagged tile stops being flagged once the user changes it.
+  const uncertain =
+    screenshot && board && !uncertainDismissed
+      ? screenshot.uncertain.filter((p) => {
+          const o = screenshot.board.origin ?? { x: 0, y: 0 };
+          const now = board.origin ?? { x: 0, y: 0 };
+          const x = p.x + o.x - now.x;
+          const y = p.y + o.y - now.y;
+          if (x < 0 || y < 0 || x >= board.width || y >= board.height) return false;
+          const before = screenshot.board.tiles[p.y * screenshot.board.width + p.x];
+          const after = board.tiles[y * board.width + x];
+          return before.kind === after.kind && before.portal === after.portal;
+        })
+      : [];
   const solution =
     result && board && result.board === board && result.outcome.kind === "solved"
       ? { walls: result.outcome.walls, pen: result.outcome.evaluation.reachable }
@@ -79,6 +95,8 @@ export function App() {
                 issues={issues}
                 solution={solution}
                 screenshot={screenshot ? { image: screenshot.image, ...screenshot.geometry } : null}
+                uncertain={uncertain}
+                onDismissUncertain={() => setUncertainDismissed(true)}
               />
             </div>
           </div>
