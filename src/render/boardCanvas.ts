@@ -103,9 +103,9 @@ export function drawBoard(canvas: HTMLCanvasElement, opts: DrawOptions) {
 
   ctx.save();
   ctx.setLineDash([5, 4]);
-  for (const p of opts.uncertain ?? []) strokeTile(ctx, p, cell, "#E89B00", 3, 1.5);
+  for (const p of opts.uncertain ?? []) strokeTile(ctx, p, cell, C.uncertain, 3, 1.5);
   ctx.restore();
-  for (const p of opts.highlight ?? []) strokeTile(ctx, p, cell, "#D93636", 3, 1.5);
+  for (const p of opts.highlight ?? []) strokeTile(ctx, p, cell, C.problem, 3, 1.5);
 
   if (opts.hover) {
     ring(ctx, opts.hover, cell);

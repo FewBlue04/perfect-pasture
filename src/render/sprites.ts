@@ -151,6 +151,10 @@ export const BOARD_COLORS = {
   frame: "#6E4A28",
   ink: "#1F2A1E",
   cream: "#FFFCF4",
+  /** Outline of a tile the recognizer is unsure about. */
+  uncertain: "#E89B00",
+  /** Outline of a tile with a problem (see validate.ts). */
+  problem: "#D93636",
 } as const;
 
 /** Draws a sprite into a size×size square at (px, py), snapping edges to whole pixels. */

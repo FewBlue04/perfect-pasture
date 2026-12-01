@@ -5,11 +5,22 @@
   --card: #fffcf4;
   --line: #e4dcc6;
   --line-soft: #ede5d0;
+  --line-strong: #cfc4a6;
+  --line-stronger: #b9ae90;
+  --field: #fff;
   --ink: #1f2a1e;
   --muted: #5b6553;
+  --ink-soft: #4a5444;
+  /* --ink as RGB channels, for translucent shadows and borders: rgba(var(--ink-rgb), 0.2). */
+  --ink-rgb: 31, 42, 30;
   --meadow: #3f7d3a;
   --meadow-dark: #2f6230;
+  --meadow-hover: #387234;
   --meadow-soft: #e8f1de;
+  --tuft: #6a9f55;
+  /* Text on a saturated color (portal swatches). */
+  --on-color: #fff;
+  --drop-active: #fbfcf2;
   --link: #2f6b2b;
   --link-hover: #1f4e1c;
   --wood: #6e4a28;
@@ -113,7 +124,7 @@ main {
 
 .brand .sprite-icon {
   border-radius: 11px;
-  box-shadow: inset 0 -3px 0 #6a9f55;
+  box-shadow: inset 0 -3px 0 var(--tuft);
 }
 
 .brand-name {
@@ -146,7 +157,7 @@ main {
   width: 28px;
   height: 2px;
   margin-right: 2px;
-  background: #cfc4a6;
+  background: var(--line-strong);
 }
 
 .stepper .done .stepper-line,
@@ -160,7 +171,7 @@ main {
   width: 24px;
   height: 24px;
   border-radius: 999px;
-  border: 2px solid #b9ae90;
+  border: 2px solid var(--line-stronger);
   font-size: 12px;
 }
 
@@ -251,7 +262,7 @@ main {
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #387234;
+  background: var(--meadow-hover);
 }
 
 .btn-large {
@@ -262,8 +273,8 @@ main {
 }
 
 .btn-secondary {
-  background: #fff;
-  border-color: #cfc4a6;
+  background: var(--field);
+  border-color: var(--line-strong);
   color: var(--ink);
 }
 
@@ -274,7 +285,7 @@ main {
 .btn-quiet {
   flex: 1;
   min-height: 40px;
-  background: #fff;
+  background: var(--field);
   border-color: var(--line);
   font-weight: 500;
   font-size: 14px;
@@ -341,7 +352,7 @@ main {
   background: var(--wood);
   box-shadow:
     0 1px 0 var(--wood-dark),
-    0 14px 34px rgba(31, 42, 30, 0.2);
+    0 14px 34px rgba(var(--ink-rgb), 0.2);
   line-height: 0;
 }
 
@@ -381,7 +392,7 @@ main {
   max-width: 520px;
   font-size: 19px;
   line-height: 1.55;
-  color: #4a5444;
+  color: var(--ink-soft);
 }
 
 .drop-zone {
@@ -392,7 +403,7 @@ main {
   gap: 10px;
   margin-top: 32px;
   padding: 40px 32px;
-  border: 2px dashed #b9ae90;
+  border: 2px dashed var(--line-stronger);
   border-radius: 20px;
   background: var(--card);
   text-align: center;
@@ -405,7 +416,7 @@ main {
 .drop-zone:hover,
 .drop-zone.dragging {
   border-color: var(--meadow);
-  background: #fbfcf2;
+  background: var(--drop-active);
 }
 
 .drop-zone:disabled {
@@ -473,7 +484,7 @@ main {
   background: var(--ink);
   color: var(--card);
   font-weight: 600;
-  box-shadow: 0 6px 16px rgba(31, 42, 30, 0.25);
+  box-shadow: 0 6px 16px rgba(var(--ink-rgb), 0.25);
 }
 
 .score-chip strong {
@@ -555,7 +566,7 @@ main {
 }
 
 .tool:hover {
-  background: #f6f1e4;
+  background: var(--cream);
 }
 
 .tool.active {
@@ -593,8 +604,8 @@ main {
 .swatch {
   height: 40px;
   border-radius: 10px;
-  border: 1px solid rgba(31, 42, 30, 0.25);
-  color: #fff;
+  border: 1px solid rgba(var(--ink-rgb), 0.25);
+  color: var(--on-color);
   font-weight: 700;
   font-size: 14px;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
@@ -679,7 +690,7 @@ main {
   height: 30px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #fff;
+  background: var(--field);
   cursor: pointer;
 }
 
@@ -773,13 +784,8 @@ main {
   padding: 0 16px;
   border: 2px solid var(--meadow);
   border-radius: 12px;
-  background: #fff;
+  background: var(--field);
   font: 700 24px var(--display);
-}
-
-.walls-input:focus {
-  outline: none;
-  box-shadow: 0 0 0 4px rgba(63, 125, 58, 0.18);
 }
 
 .solve-card .btn-large {
@@ -831,7 +837,7 @@ main {
   padding: 2px 6px;
   border: 1px solid var(--line);
   border-radius: 6px;
-  background: #fff;
+  background: var(--field);
 }
 
 .score-line {

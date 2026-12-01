@@ -16,7 +16,7 @@ export function ResultCard({ outcome, maxWalls }: { outcome: SolvedOutcome; maxW
   const items = (Object.keys(ITEM_BONUS) as Item[]).filter((k) => breakdown.items[k] > 0);
   return (
     <aside class="card side-card result-card">
-      <p class="card-label">Score</p>
+      <h2 class="card-label">Score</h2>
       <div class="score-line">
         <span class="score">{breakdown.score}</span>
         <span class={`badge ${outcome.optimal ? "optimal" : "partial"}`}>

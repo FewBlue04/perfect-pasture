@@ -196,7 +196,7 @@ export function Editor({
     <>
       <aside class="card toolbox" aria-label="Tile tools">
         <h2 class="card-label">Paint tiles</h2>
-        <div class="tool-list" role="toolbar" aria-orientation="vertical">
+        <div class="tool-list" role="group" aria-label="Tools">
           {TOOLS.map(({ tool: t, label, key }) => (
             <button
               key={t}
@@ -215,7 +215,7 @@ export function Editor({
         </div>
 
         <h3 class="subhead">Portal color</h3>
-        <div class="swatches">
+        <div class="swatches" role="group" aria-label="Portal colors">
           {PORTAL_COLORS.map((c, k) => (
             <button
               key={c.id}
@@ -223,6 +223,7 @@ export function Editor({
               style={{ background: c.hex }}
               aria-pressed={tool === "portal" && color === c.id}
               title={`${c.label}: ${counts.get(c.id) ?? 0} of 2 placed`}
+              aria-label={`${capitalize(c.label)} portal (${k + 1}): ${counts.get(c.id) ?? 0} of 2 placed`}
               onClick={() => pickColor(c.id)}
             >
               {k + 1}
@@ -295,7 +296,7 @@ export function Editor({
         )}
 
         {resizing && (
-          <div class="resize-row" aria-label="Add or remove rows and columns">
+          <div class="resize-row" role="group" aria-label="Add or remove rows and columns">
             {(["top", "bottom", "left", "right"] as Side[]).map((side) => (
               <span class="resize-group" key={side}>
                 {capitalize(side)}
