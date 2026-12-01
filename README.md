@@ -1,149 +1,261 @@
 # Perfect Pasture
 
-**Find the highest-scoring pen for today's [enclose.horse](https://enclose.horse) puzzle.**
+**Upload a screenshot of an enclose.horse puzzle and get the highest-scoring answer, with proof that
+nothing scores higher.**
 
-Drop in a screenshot of the board, set your wall limit, and Perfect Pasture computes a provably optimal
-wall placement, right in your browser. Nothing is uploaded anywhere.
+[![CI](https://github.com/FewBlue04/perfect-pasture/actions/workflows/ci.yml/badge.svg)](https://github.com/FewBlue04/perfect-pasture/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/github/license/FewBlue04/perfect-pasture)](LICENSE)
+[![Live demo](https://img.shields.io/badge/demo-live-3f7d3a)](https://fewblue04.github.io/perfect-pasture/)
 
-> Perfect Pasture is built on Yigit Polat's
-> [enclose-horse-solver](https://github.com/dyigitpolat/enclose-horse-solver) (MIT). See [Credits](#credits).
+![Perfect Pasture's result screen: 13 wooden walls fence the horse into a wheat pasture. Score 36, marked Optimal.](docs/images/app-solved.png)
 
-<!-- Screenshots and a demo GIF land with the redesign (roadmap phase 5). -->
+## Try it
 
-## The puzzle
+**[fewblue04.github.io/perfect-pasture](https://fewblue04.github.io/perfect-pasture/)**: free, nothing to
+install, and it runs in your desktop browser. No screenshot handy? Click **Build a board by hand**.
 
-enclose.horse is a daily grid puzzle. A horse stands in a meadow. You get a limited number of walls to
-place on grass tiles, and your goal is to fence in the largest, most valuable pasture you can.
+## In 30 seconds
 
-- The horse moves up, down, left, and right (never diagonally). It can't cross water or walls.
-- If the horse can reach the edge of the grid, it escapes and the pen doesn't count.
-- Every enclosed tile scores 1 point. Items inside the pen add bonuses: cherries +3, golden apples +10,
-  and bees −5.
-- Portals come in color-coded pairs (9 colors), and the horse can teleport between the two portals of a
-  color.
+- **The game.** [enclose.horse](https://enclose.horse) is a daily browser puzzle. A horse stands in a
+  meadow, and you get a few walls to place on the grass. Whatever area the horse can't escape from is
+  your pasture, and bigger, richer pastures score more.
+- **The problem.** There are far too many ways to place the walls to try them all. One recent daily
+  puzzle (Day 317) allows about 540 million billion.
+- **What this does.** You upload a screenshot. Perfect Pasture reads the board, lets you fix anything it
+  misread, then computes the wall placement with the highest possible score, and proves it's the best.
+- **Why it's interesting.** It combines computer vision (reading a picture) with mathematical
+  optimization (searching an enormous space with a guarantee), and it checks its own answers.
+- **How it was built.** I built it with AI assistance (Claude), under my direction: I set the plan, made
+  the decisions, supplied the real-game test data, and verified the results. [More below](#built-with-ai).
 
-## How to use it
+## What I built
 
-1. Take a screenshot of the puzzle board, and drop it onto the page, choose the file, or paste it with ⌘V.
-   You can also start from a blank board and paint it yourself.
-2. **Check the board.** The board appears as tiles. Fix any wrong tile by picking a tool (grass, water,
-   horse, cherry, golden apple, bees, or one of the 9 numbered portal colors) and clicking or dragging on
-   the board. Tick **Compare with screenshot** to lay your screenshot over the board and spot
-   differences. Problems such as an unpaired portal are listed and outlined in red.
-3. Enter how many walls the puzzle allows and click **Find the best pen**. The walls to place appear on
-   the board, the enclosed pasture fills with wheat, and the score is broken down item by item.
+What this project shows, drawn from the code and the commit history. I directed the work and made the
+decisions; Claude wrote most of the code (see [Built with AI](#built-with-ai)).
 
-Keyboard: G grass, W water, H horse, C cherry, A apple, B bee, P portal (press again to change color),
-⌘Z undo, ⇧⌘Z redo. Right-click erases a tile back to grass.
+- **Turning a puzzle into math.** The puzzle is modeled as a mixed-integer linear program (a system of
+  yes/no decisions and rules that a solver can optimize exactly), including a network-flow rule that
+  stops the solver from counting areas the horse can't reach.
+- **Proving answers, not just finding them.** Every answer is proven optimal, then re-checked by
+  independent code, and the solver is tested against brute force on 200 random boards.
+- **Computer vision without machine learning.** The screenshot reader finds the grid and identifies tiles
+  from measured colors and shapes. All 12 real test puzzles read correctly and reach the game's optimal
+  score; with the original reader, 2 did.
+- **Testing against the real world.** I collected the main test data myself: 12 real puzzles with the
+  scores the game itself reports, so the code is checked against the game, not against itself.
+- **Product judgment.** A three-step flow (upload, check, solve), an editor to fix any misread tile, and
+  clear flags when the reader is unsure.
+- **Engineering hygiene.** Strict TypeScript, 390 automated tests, checks on every push, a deploy that
+  only ships passing code, and documentation whose every image and number is regenerated by a script.
+- **Licensing awareness.** The original solver engine was GPL-licensed, so I chose HiGHS (MIT) to replace
+  it and release the whole project under the MIT License.
+- **Leading an AI-assisted build.** I planned the phases, made the calls, and verified every result. See
+  [How AI was used](docs/HOW-AI-WAS-USED.md).
+
+## Features
+
+- 📸 **Upload** a screenshot: drag and drop, choose a file, or paste it (⌘V on Mac, Ctrl+V on
+  Windows/Linux). Or start from a blank board.
+- 🔍 **Automatic reading** of the grid, water, grass, the horse, cherries, golden apples, bees, and all 9
+  portal colors. Tiles the reader is unsure about are outlined in amber.
+- ✏️ **Board editor:** paint any tile, move the horse, place portals by color (each pair numbered), resize
+  the board up to 45 × 45, undo and redo, lay your screenshot over the board to compare, and copy the board
+  as text.
+- ✅ **Readiness checklist** before solving: horse found, portals paired, flagged tiles, and any problem
+  that blocks solving, outlined on the board.
+- 🧮 **Exact solver** with live progress and a Cancel button. If its time limit (10 s by default, up to
+  120 s) runs out, it shows the best pen found and how high the score could possibly go.
+- 🌾 **Results** with the walls standing on the board, the pasture filled with wheat, the score broken
+  down item by item, and the list of wall positions.
+- 🔒 **Private:** everything runs in your browser. Your screenshot is never uploaded.
 
 ## How it works
 
-**Reading the screenshot.** The game is pixel art with a small, fixed palette, so the reader works from
-measured colors rather than machine learning:
+1. **Read the screenshot.** The game draws thin lines between tiles. Perfect Pasture measures where those
+   lines are to find the grid, then looks at the colors and shapes inside each tile to tell water from
+   grass from the horse, items and portals.
+2. **You check the board.** The board appears as tiles you can edit, with any uncertain tile outlined.
+3. **Turn the puzzle into math.** Each grass tile becomes a yes/no question ("wall here?") and each tile a
+   second one ("inside the pasture?"), tied together by rules: the horse can't reach the edge, at most
+   _k_ walls, and the pasture is one connected area around the horse.
+4. **Solve and prove.** An open-source optimization engine, [HiGHS](https://highs.dev), finds the
+   highest-scoring answer and proves nothing beats it, without trying every combination. Perfect Pasture
+   then re-checks that answer by simply letting the horse walk.
 
-1. **Grid.** The game draws a thin, slightly lighter line between tiles. The reader measures how line-like
-   every pixel column and row is, then fits an evenly spaced grid of square tiles, picking the finest grid
-   that clearly stands out from random fits (a grid twice as coarse also lands on real lines).
-2. **Tiles.** Each tile is classified by its mix of colors and the shape of its brightest part: navy water,
-   a white horse, dark-red cherries (wide), a round gold apple, bees (cyan wings and black stripes), and
-   portals (tall vivid ovals). The game's translucent wall preview under the mouse pointer reads as grass.
-3. **Portal colors.** Each portal takes the nearest of the game's 9 portal colors, measured from real
-   screenshots; the closest pair, lime and green, is 26° of hue apart.
-4. **Checks.** Exactly one horse; portals in pairs; any tile with weak evidence is outlined in amber in the
-   editor for you to double-check.
+![A real puzzle (Day 317) before and after: the 13 walls Perfect Pasture places and the 36-point pasture they enclose](docs/solver/images/day-317-before-after.png)
 
-It's tested on 12 real puzzles: each one is read and then solved to exactly the optimal score the game
-reports, and still reads identically at half size and after JPEG compression.
+**Read more:**
 
-**Finding the best pen.** The puzzle is solved exactly as a mixed-integer linear program (MILP) with
-[HiGHS](https://highs.dev), compiled to WebAssembly and running in a Web Worker so the page stays
-responsive. For every tile there are two yes/no decisions, _is it in the pen?_ and _is it a wall?_, and the
-constraints say:
+- [How the solver finds the provably best pen](docs/solver/README.md): the model, why a "sealed pocket"
+  needs a special rule, what HiGHS does, and a worked example.
+- [How a screenshot becomes a board](docs/recognizer/README.md): grid-line fitting, tile features, portal
+  colors, and confidence flags.
+- [Architecture](docs/ARCHITECTURE.md): a tour of the code.
 
-- the horse's tile is in the pen, and no edge tile is;
-- walls go only on empty grass, never on water, items, portals, or the horse;
-- if a tile is in the pen, every move from it (including a portal jump) leads into the pen or into a wall;
-- the pen is one connected region reachable from the horse, enforced with a network-flow constraint, so
-  the solver can't count a sealed-off pocket the horse can't actually reach;
-- at most _k_ walls are used.
+## Built with AI
 
-The solver maximizes the pen's score (1 per tile, +3 per cherry, +10 per golden apple, −5 per bee), with a
-tiny penalty per wall so it never places walls that don't matter. It stops once the best score is
-**proven**; if the time limit runs out first, it says how far from optimal the answer could be. Every
-answer is double-checked by playing the walls out with a plain flood fill from the horse.
+I built Perfect Pasture with Claude (Anthropic's AI model), working in Claude Code. Claude audited the
+inherited code, drafted the phased plan, wrote and refactored the code, wrote the tests, and drafted the
+documentation, all under my direction. Every commit since the fork carries a `Co-Authored-By: Claude`
+trailer, so the history shows exactly where.
 
-The solver is tested against brute force: on hundreds of random small boards with water, items, and
-portals, it must find exactly the best score that trying every possible wall placement finds.
+I led the project end to end. I defined the vision and priorities and set the scope and order of every
+phase. I chose the name, the stack and the hosting, and made every product and design decision: desktop
+first, keeping the original's upload → check → solve flow, the wheat-filled pasture, and what to defer. I
+sourced the real-world test data that became the project's ground truth (12 daily puzzles with their wall
+limits and official optimal scores), caught a game detail the AI had missed (a ninth portal color),
+reviewed and approved each phase and the design mockup before it was built, and decided what shipped.
 
-## Development
+AI-written code is only as good as its checks, so verification was built in from the start:
 
-Requires Node.js 22+.
+- the solver must match brute force on 200 random boards (all 191 valid ones agree);
+- every answer is re-checked by an independent flood fill;
+- all 12 real puzzles must read correctly and solve to the game's official optimal score;
+- the reader must give the same board at 75% and 50% size and after JPEG compression;
+- CI runs all of this on every push.
+
+AI made the build fast. I led it, made the calls, and verified the results. The full story, including the
+decisions I made and the issues I caught, is in [How AI was used](docs/HOW-AI-WAS-USED.md).
+
+## Getting started
+
+### Use it online
+
+Open **[fewblue04.github.io/perfect-pasture](https://fewblue04.github.io/perfect-pasture/)** in a desktop
+browser. Nothing to install.
+
+### Run it locally
+
+You need [Node.js](https://nodejs.org) 22 or newer.
 
 ```bash
+git clone https://github.com/FewBlue04/perfect-pasture.git
+cd perfect-pasture
 npm install
-npm run dev        # local dev server
-npm test           # Vitest: core rules, solver vs brute force, recognizer fixtures
-npm run build      # typecheck + production build into dist/
-npm run lint       # ESLint
+npm run dev
 ```
 
-Built with Vite, TypeScript, and Preact. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for a tour of the code.
-Every push to `main` is tested and deployed to GitHub Pages.
+Then open the address it prints (usually <http://localhost:5173>).
 
-## Roadmap
+To build and serve the production version:
 
-- **Dark theme** to match the new light one.
+```bash
+npm run build
+npm run preview
+```
 
-Later:
+### Run the tests
 
-- A phone-friendly layout and touch controls.
-- Sharing: a link to a board, and an image of the solved board.
-- Spoiler-free sharing of a result (score only, no walls), and an option to hide the walls until you tap.
-- Recognize walls already placed in the game, so mid-game screenshots work.
-- Full, uncropped phone and desktop screenshots with the game's interface around the board (today the
-  reader expects a screenshot cropped to the board).
-- Other edge cases in screenshots as they come up.
+```bash
+npm test          # all 390 tests, about 30 seconds
+npm run check     # typecheck, lint, format check, tests and build: what CI runs
+```
+
+[CONTRIBUTING.md](CONTRIBUTING.md) lists every script.
+
+## Usage
+
+**1. Upload.** Take a screenshot of the puzzle **cropped to the board**, then drop it on the page, click
+to choose it, or paste it.
+
+![The upload screen: a drop zone for the screenshot and a solved example board](docs/images/app-upload.png)
+
+**2. Check the board.** Compare the tiles with the game. To fix one, pick a tool on the left and click or
+drag on the board; right-click resets a tile to grass. Tick **Compare with screenshot** to overlay your
+screenshot. Amber outlines mark tiles the reader was unsure about, and red outlines mark problems such as
+an unpaired portal. Use **Resize board** if the grid size is wrong.
+
+![The check screen: tool palette, the board read from a Day 317 screenshot, and the Ready to solve checklist with 13 walls entered](docs/images/app-check.png)
+
+**3. Solve.** Enter the number of walls the puzzle allows (shown under the board in the game) and click
+**Find the best pen** (or press Enter).
+
+**4. Read the result.** Wooden walls show where to build; the wheat is the pasture the horse can graze.
+The score card says **Optimal** when the score is proven best, lists the points by item, and gives each
+wall's position as (column, row), counting from 0 at the top left. Place those walls in the game.
+
+### Keyboard shortcuts
+
+| Action                     | Mac         | Windows / Linux        |
+| -------------------------- | ----------- | ---------------------- |
+| Paste a screenshot         | ⌘V          | Ctrl+V                 |
+| Undo                       | ⌘Z          | Ctrl+Z                 |
+| Redo                       | ⇧⌘Z or ⌘Y   | Ctrl+Shift+Z or Ctrl+Y |
+| Grass, water, horse        | G, W, H     | G, W, H                |
+| Cherry, golden apple, bees | C, A, B     | C, A, B                |
+| Portal (again: next color) | P           | P                      |
+| Reset a tile to grass      | Right-click | Right-click            |
+
+## Accuracy and limitations
+
+**Tested accuracy** (all checked by `npm test` on every push):
+
+- **12 of 12** real puzzles read correctly from their screenshots, with nothing flagged, and solve to the
+  game's official optimal score, proven.
+- **48 of 48** shrunk or JPEG-compressed copies of those screenshots read as exactly the same board.
+- **191 of 191** valid random boards: the solver's score equals brute force (9 of the 200 generated boards
+  are invalid and skipped).
+
+**Known limitations:**
+
+- Screenshots must be **cropped to the board**. Full-screen screenshots with the game's interface around
+  the board aren't supported yet.
+- **Desktop first.** There's no phone layout or touch-specific controls yet.
+- **Walls already placed** in the game aren't recognized, so mid-game screenshots won't read correctly.
+- **Light theme only.**
+- Tiles **can't be painted with the keyboard alone**; painting needs a mouse or trackpad.
+- Fonts load from **Google Fonts**, so the page isn't fully offline. Your screenshot never leaves your
+  browser.
+- Very large or unusual boards could hit the time limit. The app then shows the best pen found and how
+  far from optimal it could be.
+
+If the reader gets a tile wrong, the editor lets you fix it in one click, and **Compare with screenshot**
+makes mistakes easy to spot.
 
 ## Credits
 
 Perfect Pasture is based on
 **[enclose-horse-solver](https://github.com/dyigitpolat/enclose-horse-solver) by Yigit Polat
-([@dyigitpolat](https://github.com/dyigitpolat))**, released under the MIT License. His project
-established the core approach this one builds on: detecting the grid from a screenshot and solving the
-puzzle exactly with a MILP in the browser. His commit history is preserved in this repository.
+([@dyigitpolat](https://github.com/dyigitpolat))**, released under the MIT License. His 15 commits are
+preserved at the start of this repository's history.
 
-Changes so far in Perfect Pasture:
+**What the original did:** a static browser app, "Horse Pen Optimizer", that took a screenshot, detected
+the grid, classified water, grass, the horse and cherries, and solved for the best wall placement exactly,
+as a MILP using GLPK in a Web Worker. It later added portals, grid-parsing robustness, and a time budget,
+with a Python version and Python test scripts alongside.
 
-- Moved the app to Vite, TypeScript, and Preact, with the worker and WASM solver bundled by Vite so the
-  site works from any URL path.
-- Replaced the ad-hoc test scripts with a Vitest suite, and added a check that all seven portal colors
-  in the multi-portal fixture pair correctly.
-- Added continuous integration (typecheck, lint, format, tests, build) and automatic deployment to
-  GitHub Pages.
-- Removed the duplicate Python implementation so there is a single source of truth.
-- Rebuilt the solver on HiGHS (MIT, replacing GPL-licensed GLPK). It now scores golden apples and bees,
-  allows walls only on grass so a bee can't be dodged, supports any number of color-matched portal pairs,
-  proves optimality on large boards (a 29×29 board in about a second) without the old cropped approximation, and reports an honest
-  optimality bound when time runs out.
-- Added a shared board model with plain-language validation (missing horse, unpaired portals, a horse on
-  the edge) and a solver test suite cross-checked against brute force.
-- Fixed a hidden 70% cut to the time budget and added a working Cancel button.
-- Added a map editor: paint any tile, place the horse, pick portal colors with pair numbers, resize the
-  board, undo and redo, compare against the screenshot with an overlay, see problems highlighted live, or
-  build a board from scratch. Replaced the original UI wiring with Preact components.
-- Rewrote the screenshot reader: grid-line fitting that no longer doubles the grid, golden apples and bees,
-  all 9 portal colors (including telling lime from green), the game's wall-preview cursor, and confidence
-  flags. All 12 real puzzles in the test suite now solve to the game's optimal score straight from the
-  screenshot (the original reader managed 2).
-- Redesigned the interface, desktop first: a warm pasture look with original pixel-art sprites, a
-  three-step flow (upload, check the board, solve), a tool palette with all 9 numbered portal colors, a
-  readiness checklist before solving, and a results screen where the walls stand on the board and the
-  enclosed pasture fills with wheat, with the score broken down item by item.
+**What I changed and added:**
 
-Perfect Pasture is an unofficial fan project and is not affiliated with enclose.horse. All credit for
-the game goes to its creator.
+- **Solver rebuilt on HiGHS** (MIT, replacing GPL-licensed GLPK) with full scoring (golden apples and
+  bees), walls only on empty grass, any number of color-paired portals, flow-based connectivity, proven
+  optimality or an honest bound, progress and a working Cancel. Removed a hidden cut of the time limit to
+  30% and a cropped "retry" that could return a worse answer.
+- **New screenshot reader:** grid fitting from the game's grid lines, golden apples and bees, all 9 portal
+  colors, the game's wall-preview cursor, and confidence flags. All 12 real test puzzles now read correctly
+  and solve to the game's optimum (with the original reader, 2 of 12 did).
+- **Map editor**: painting, portals, resizing, undo/redo, screenshot overlay, live validation.
+- **Redesigned interface**, desktop first, with original pixel-art sprites and a three-step flow.
+- **Engineering:** moved to Vite, TypeScript and Preact; removed the duplicate Python; a Vitest suite (390
+  tests) with brute-force and real-puzzle checks; CI and automatic GitHub Pages deploys; this
+  documentation.
 
-## License
+**The game:** [enclose.horse](https://enclose.horse) is made by its developers. Perfect Pasture is an
+unofficial fan project, not affiliated with or endorsed by enclose.horse. The app's artwork is its own;
+screenshots of the game appear only in the tests and the screenshot-reader docs (see
+[NOTICE.md](NOTICE.md)).
 
-[MIT](LICENSE). Copyright (c) 2026 Yigit Polat and copyright (c) 2026 Matthew Dietsch. Third-party
-components are listed in [NOTICE.md](NOTICE.md).
+Third-party components (HiGHS, Preact, fonts) are listed in [NOTICE.md](NOTICE.md).
+
+## Contributing and help
+
+Found a board that reads or solves wrong? Please
+[open an issue](https://github.com/FewBlue04/perfect-pasture/issues) with the screenshot, the wall limit,
+and the game's best score if you know it. Pull requests are welcome; see
+[CONTRIBUTING.md](CONTRIBUTING.md) for setup and checks.
+
+## Maintainer and license
+
+Maintained by **Matthew Dietsch** ([@FewBlue04](https://github.com/FewBlue04)), Computer Science student at
+Loyola Marymount University.
+
+Released under the [MIT License](LICENSE). Copyright (c) 2026 Yigit Polat and (c) 2026 Matthew Dietsch.

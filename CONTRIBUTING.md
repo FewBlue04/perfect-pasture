@@ -5,7 +5,7 @@ welcome.
 
 ## Reporting a problem
 
-Open an issue at [github.com/FewBlue04/perfect-pasture/issues](https://github.com/FewBlue04/perfect-pasture/issues).
+[Open an issue](https://github.com/FewBlue04/perfect-pasture/issues) on GitHub.
 For a board that reads wrong or solves wrong, please attach:
 
 - the screenshot, cropped to the board;

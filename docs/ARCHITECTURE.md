@@ -37,7 +37,8 @@ flowchart LR
 4. **Validate** ([`src/core/validate.ts`](../src/core/validate.ts)): problems are listed and outlined on
    the board. Errors block solving: no horse, a horse on water, an item or the edge, an unpaired portal,
    or a board smaller than 3 × 3.
-5. **Solve** ([`src/ui/SolveCard.tsx`](../src/ui/SolveCard.tsx) → [`src/solver/client.ts`](../src/solver/client.ts)):
+5. **Solve** ([`src/ui/SolveCard.tsx`](../src/ui/SolveCard.tsx) →
+   [`src/solver/client.ts`](../src/solver/client.ts)):
    `pipeline.ts` validates the board and builds the model (`model.ts`); the client runs it in a Web Worker
    (`highs.worker.ts`), which hands it to HiGHS through `runHighs.ts` and streams progress back. Cancel
    terminates the worker. The time limit defaults to 10 s (1–120 s); the wall count and time limit are
