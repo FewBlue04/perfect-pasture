@@ -87,7 +87,7 @@ npm run build      # typecheck + production build into dist/
 npm run lint       # ESLint
 ```
 
-Built with Vite, TypeScript, and Preact. See [ARCHITECTURE.md](ARCHITECTURE.md) for a tour of the code.
+Built with Vite, TypeScript, and Preact. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for a tour of the code.
 Every push to `main` is tested and deployed to GitHub Pages.
 
 ## Roadmap

@@ -63,7 +63,7 @@ reason the solver stops once the absolute gap is below 0.49: that already proves
 
 ## Testing
 
-The test folders mirror `src/`; [tests/README.md](tests/README.md) lists every suite and fixture.
+The test folders mirror `src/`; [tests/README.md](../tests/README.md) lists every suite and fixture.
 
 `tests/recognize/` checks the reader on 12 real puzzles: the exact board (`tests/fixtures/maps/expected/`),
 no uncertain tiles, and the game's optimal score after solving. Every map must also read identically at 75%
